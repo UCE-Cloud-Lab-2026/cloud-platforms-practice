@@ -1,0 +1,80 @@
+# Code owners request the cross-review of each pull request automatically.
+# Here an "owner" is the REVIEWER of a path, never its author, so nobody is the
+# only reviewer of their own work. Reviews are requested, not required: the
+# rulesets do not demand a code owner approval.
+#
+# The last matching pattern wins. Every owner must have write access to the
+# repository (team cloud-team); a user without access makes the line invalid,
+# so the planned reviewers who have not joined the organization yet are listed
+# in comments and added when they accept the invitation:
+#   Joel  (@jeyby99):       Julián's platforms, branch and environment strategy
+#   Jhon  (@jhon-avila135): Joel's platforms, Steven's visual material
+# A pattern with no owner has no automatic reviewer until then; the author
+# requests the review by hand (see CONTRIBUTING.md).
+
+# Default: any file not listed below.
+*                                   @Julian17G @stevenjm10
+
+# Shared Hello World app, reviewed by Steven (GPW-182).
+/server.js                          @stevenjm10
+/src/                               @stevenjm10
+/scripts/                           @stevenjm10
+/public/                            @stevenjm10
+/test/                              @stevenjm10
+/package.json                       @stevenjm10
+/package-lock.json                  @stevenjm10
+
+# General documentation written by Julián, reviewed by Steven (Joel too once he joins).
+/README.md                          @stevenjm10
+/CONTRIBUTING.md                    @stevenjm10
+/docs/how-it-works.md               @stevenjm10
+/.github/CODEOWNERS                 @stevenjm10
+/.github/pull_request_template.md   @stevenjm10
+/.github/ISSUE_TEMPLATE/            @stevenjm10
+
+# Branch and environment strategy and CI (Julián). Reviewer: Joel (pending invitation).
+/docs/workflow.md
+/docs/environments.md
+/docs/platform-isolation.md
+/.github/workflows/
+
+# AWS Amplify Hosting and AWS Elastic Beanstalk (Julián). Reviewer: Joel (pending invitation).
+/docs/platforms/amplify.md
+/evidence/amplify/
+/amplify.yml
+/docs/platforms/elastic-beanstalk.md
+/evidence/elastic-beanstalk/
+/.ebextensions/
+/.platform/
+/.ebignore
+
+# DigitalOcean, Railway and WordPress (Joel). Reviewer: Jhon (pending invitation).
+/docs/platforms/digitalocean.md
+/evidence/digitalocean/
+/.do/
+/docs/platforms/railway.md
+/evidence/railway/
+/railway.json
+/railway.toml
+/docs/platforms/wordpress.md
+/evidence/wordpress/
+
+# Vercel and Netlify (Steven), reviewed by Julián.
+/docs/platforms/vercel.md           @Julian17G
+/evidence/vercel/                   @Julian17G
+/vercel.json                        @Julian17G
+/docs/platforms/netlify.md          @Julian17G
+/evidence/netlify/                  @Julian17G
+/netlify.toml                       @Julian17G
+
+# Heroku and Supabase (Jhon), reviewed by Steven.
+/docs/platforms/heroku.md           @stevenjm10
+/evidence/heroku/                   @stevenjm10
+/app.json                           @stevenjm10
+/docs/platforms/supabase.md         @stevenjm10
+/evidence/supabase/                 @stevenjm10
+/supabase/                          @stevenjm10
+
+# Comparison table, costs and delivery package (Jhon), reviewed by Julián.
+/docs/comparison.md                 @Julian17G
+/docs/costs.md                      @Julian17G
