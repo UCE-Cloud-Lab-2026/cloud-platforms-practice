@@ -18,10 +18,11 @@ feature/*, docs/*, fix/*  ──PR──►  dev  ──PR──►  test  ─�
 
 ## Work branches
 
-- Start from an up-to-date `dev`; one branch per issue.
-- Names: `feature/<platform>-<description>`, `docs/<description>`, `fix/<description>`.
-- Pull request to `dev` with the template filled in and `Closes #<issue>`.
-- One approval from the cross-reviewer, CI green, then the author merges (squash is fine here) and deletes the branch.
+- Start from an up-to-date `dev`; one branch per Jira task (epic GPW-177) and its GitHub issue.
+- Names: `feature/GPW-<number>-<description>` (also `docs/GPW-…`, `fix/GPW-…`), for example `feature/GPW-186-vercel-deployment`.
+- Commits: `GPW-<number> <summary>`, for example `GPW-186 Configure Vercel QA and production deployments`.
+- Pull request to `dev` titled `GPW-<number> | <summary>`, with the template filled in and `Closes #<issue>`.
+- `CODEOWNERS` requests the cross-reviewer; one approval, CI green, then the author merges (squash is fine here) and deletes the branch.
 
 ## Promotions
 
@@ -53,8 +54,9 @@ The CI workflow (`.github/workflows/ci.yml`) runs on every push and pull request
 
 The repository is public, so its rules are available on the GitHub Free plan for organizations. They are set as repository rulesets:
 
-- `main` and `test`: pull request required, one approval, CI required, no force push, no deletion.
+- `main` and `test`: pull request required, one approval, CI required, every conversation resolved, merge commit only, no force push, no deletion.
 - `dev`: no force push, no deletion.
+- `.github/CODEOWNERS` requests the cross-reviewer of each path automatically; its approval is not required by the rules, so a reviewer who has not joined yet never blocks the team.
 - Organization owners can bypass the pull request rule only through a pull request. This lets the repository admin merge while the other members are not yet in the organization; after they join, every pull request gets a real review.
 
 Limits of the free plan that matter here: rules and the required reviews depend on the repository being public; private repositories in a free organization do not get them. GitHub Actions minutes are free and unlimited for public repositories on standard runners.
