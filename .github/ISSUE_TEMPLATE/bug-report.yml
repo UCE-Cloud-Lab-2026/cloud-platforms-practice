@@ -1,0 +1,30 @@
+name: Problem report
+description: Something in the shared app, CI or a deployment does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Platform and environment (for example Vercel QA), or "local" / "CI".
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove keys, tokens, passwords, e-mail addresses and phone numbers first.
+      render: text

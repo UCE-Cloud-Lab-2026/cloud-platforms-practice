@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How to work in this repository
+    url: https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/blob/dev/CONTRIBUTING.md
+    about: Read the contribution guide before opening an issue.

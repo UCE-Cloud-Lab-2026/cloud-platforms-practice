@@ -1,0 +1,50 @@
+name: Platform or practice task
+description: A research, implementation or documentation task of the practice.
+title: "[CB-xx] "
+labels: ["task"]
+body:
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Team member responsible for the task.
+    validations:
+      required: true
+  - type: input
+    id: reviewer
+    attributes:
+      label: Cross-reviewer
+      description: A different team member who reviews the result.
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What must be true when the task is done.
+    validations:
+      required: true
+  - type: textarea
+    id: activities
+    attributes:
+      label: Activities
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: estimate
+    attributes:
+      label: Estimate and due date
+      placeholder: "2 h · Wed 16/12 14:00"
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence required
+      description: Files in evidence/<platform>/ and links. No secrets in screenshots.
