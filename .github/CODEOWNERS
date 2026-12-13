@@ -7,8 +7,8 @@
 # repository (team cloud-team); a user without access makes the line invalid,
 # so the planned reviewers who have not joined the organization yet are listed
 # in comments and added when they accept the invitation:
-#   Joel  (@jeyby99):       Julián's platforms, branch and environment strategy
-#   Jhon  (@jhon-avila135): Joel's platforms, Steven's visual material
+#   Joel  (@jeyby99):       AWS Amplify, AWS Elastic Beanstalk, branch and environment strategy
+#   Jhon  (@jhon-avila135): DigitalOcean and Railway
 # A pattern with no owner has no automatic reviewer until then; the author
 # requests the review by hand (see CONTRIBUTING.md).
 
@@ -48,7 +48,7 @@
 /.platform/
 /.ebignore
 
-# DigitalOcean, Railway and WordPress (Joel). Reviewer: Jhon (pending invitation).
+# DigitalOcean and Railway (Joel). Reviewer: Jhon (pending invitation).
 /docs/platforms/digitalocean.md
 /evidence/digitalocean/
 /.do/
@@ -56,8 +56,10 @@
 /evidence/railway/
 /railway.json
 /railway.toml
-/docs/platforms/wordpress.md
-/evidence/wordpress/
+
+# WordPress (Joel), reviewed by Julián.
+/docs/platforms/wordpress.md        @Julian17G
+/evidence/wordpress/                @Julian17G
 
 # Vercel and Netlify (Steven), reviewed by Julián.
 /docs/platforms/vercel.md           @Julian17G
