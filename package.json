@@ -1,0 +1,20 @@
+{
+  "name": "cloud-platforms-practice",
+  "version": "0.1.0",
+  "description": "Hello World app used to compare cloud platforms, each with a QA and a PROD environment.",
+  "private": true,
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-info.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check:static": "node scripts/check-static.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

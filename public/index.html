@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hello World deployed to several cloud platforms, with a QA and a PROD environment each.">
+  <title>Hello World · Cloud Platforms Practice</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232563eb'/%3E%3Cpath d='M18 38a10 10 0 0 1 2-19.8A14 14 0 0 1 46 22a9 9 0 0 1 0 18H20z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Cloud Platforms Practice</p>
+      <h1>Hello World</h1>
+      <p class="lead">One app, deployed to several cloud platforms with a QA and a PROD environment each.</p>
+      <div class="badges">
+        <span class="badge badge-platform" id="platform-badge">Loading…</span>
+        <span class="badge badge-env" id="env-badge" data-env="unknown">…</span>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Deployment details" aria-live="polite">
+      <article class="tile">
+        <h2>Platform</h2>
+        <p class="value" id="platform">—</p>
+      </article>
+      <article class="tile">
+        <h2>Environment</h2>
+        <p class="value" id="environment">—</p>
+        <p class="hint" id="branch"></p>
+      </article>
+      <article class="tile">
+        <h2>Version</h2>
+        <p class="value" id="version">—</p>
+      </article>
+      <article class="tile">
+        <h2>Commit</h2>
+        <p class="value mono" id="commit">—</p>
+      </article>
+      <article class="tile">
+        <h2>Built at</h2>
+        <p class="value" id="build-time">—</p>
+      </article>
+      <article class="tile">
+        <h2>Server status</h2>
+        <p class="value" id="server-status"><span class="dot" data-state="unknown"></span><span id="server-text">Checking…</span></p>
+        <p class="hint" id="server-detail"></p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Source: <code>/api/info</code> on Node.js platforms, <code>/build-info.json</code> on static ones.</span>
+      <span id="checked-at"></span>
+    </footer>
+  </main>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
