@@ -10,7 +10,7 @@ feature/*, docs/*, fix/*  ──PR──►  dev  ──PR──►  test  ─�
 
 | Branch | Purpose | Deploys to | How it changes | Protection |
 |---|---|---|---|---|
-| `dev` | Integration of every member's work (default branch) | Nothing, or optional preview deployments | Pull requests from work branches | No force push, no deletion |
+| `dev` | Integration of every member's work (default branch) | Nothing, or optional preview deployments | Pull requests from work branches | Pull request (no approval required yet), no force push, no deletion |
 | `test` | QA | The QA environment of every platform | Pull request from `dev` only | Pull request, 1 approval, CI green, no force push, no deletion |
 | `main` | PROD | The PROD environment of every platform | Pull request from `test` only | Pull request, 1 approval, CI green, no force push, no deletion |
 
@@ -55,7 +55,7 @@ The CI workflow (`.github/workflows/ci.yml`) runs on every push and pull request
 The repository is public, so its rules are available on the GitHub Free plan for organizations. They are set as repository rulesets:
 
 - `main` and `test`: pull request required, one approval, CI required, every conversation resolved, merge commit only, no force push, no deletion.
-- `dev`: no force push, no deletion.
+- `dev`: pull request required (no approval required for now), no force push, no deletion.
 - `.github/CODEOWNERS` requests the cross-reviewer of each path automatically; its approval is not required by the rules, so a reviewer who has not joined yet never blocks the team.
 - Organization owners can bypass the pull request rule only through a pull request. This lets the repository admin merge while the other members are not yet in the organization; after they join, every pull request gets a real review.
 
