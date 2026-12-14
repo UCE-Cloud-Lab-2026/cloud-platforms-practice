@@ -29,19 +29,22 @@ So each environment **pulls** instead of being pushed to. This is **automatic sy
 
 | Requirement | How |
 |---|---|
-| One branch per environment | `SYNC_BRANCH` comes from the environment's own properties; the script accepts only `test` with `APP_ENV=qa` and `main` with `APP_ENV=production` |
+| One branch per environment | Only two fixed combinations run: `test` + `APP_ENV=qa` + `cloud-practice-qa`, and `main` + `APP_ENV=production` + `cloud-practice-prod`. Anything else stops before any call |
 | No code from pull requests, forks or feature branches | It reads only `refs/heads/test` or `refs/heads/main`. Those branches change only through reviewed pull requests with green CI (repository rulesets) |
 | CI must pass | Latest run of each required check must be `completed` and `success` |
 | Deploy only a new commit, never the same one twice | The running version's description holds the full commit; equal commit means no action |
 | No parallel deployments | `flock` lock, and the timer starts the next run 2 minutes after the previous one **ends** (`OnUnitInactiveSec`); it also waits while the environment is not `Ready` |
 | No infinite loops | A deployment creates no commit, and the same commit is never deployed again |
 | Limited retries | At most 3 attempts per commit; a commit whose CI failed is never deployed |
-| Check after deploying | Environment `Ready` on the new version and not `Red`, `/health` = `ok`, `/api/info` shows the commit |
-| Rollback | Back to the last version that passed (kept in `/var/lib/ebsync/last-good`). Every version stays in the application for a manual rollback from the console |
+| Check after deploying | Environment `Ready` on the new version and not `Red`, **and** `/health` = `ok` **and** `/api/info` shows exactly that commit; any one failing fails the check |
+| Only processed versions | If Elastic Beanstalk has not finished processing the new version after the wait, the environment is left unchanged |
+| Rollback | Back to the last version proven healthy, and the rollback is verified the same way. If it does not recover, the run logs `ROLLBACK FAILED` and writes `/var/lib/ebsync/rollback-failed` for a person to act. Every version stays in the application for a manual rollback from the console |
+| Last good version | Recorded only after its health and commit are confirmed, never before deploying |
+| Dry run | `DRY_RUN=1` changes no state: no retry counter, no last good version, no upload, no deployment |
 | No secrets | No keys anywhere: the AWS CLI uses the instance profile through the instance metadata service (IMDSv2). The GitHub calls need no token |
 | Not root | systemd service with `User=ebsync`, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`; it can write only to `/var/lib/ebsync`. Only the install hook runs as root, because Elastic Beanstalk runs hooks as root |
 | Least privilege | **Limited by the lab:** the instance profile is the lab's `LabRole`, which is broader than needed, and the lab does not allow creating a narrower role. In an account of our own the role would allow only `elasticbeanstalk:CreateApplicationVersion`, `UpdateEnvironment`, `Describe*` on this application and `s3:PutObject` on its prefix |
-| QA and PROD independent | Separate instances, separate timers, separate branch; one failing does not touch the other |
+| QA and PROD independent | Separate instances, timers and branches. Before acting, the script checks that the target environment's `SYNC_BRANCH` property is its own branch and that this instance belongs to that environment (instance ID from the metadata service against `describe-environment-resources`) |
 
 ## Polling compared with GitHub Actions
 
@@ -62,7 +65,31 @@ So each environment **pulls** instead of being pushed to. This is **automatic sy
 
 The sync is installed by the `postdeploy` hook, so an environment gets it the first time it runs a version that contains `.platform/`. That version reaches `test` and `main` only through the normal reviewed promotions. The first deployment of that commit to each environment is started once by hand (the same script, run from AWS CloudShell); from then on every new commit on the branch is deployed automatically.
 
-## Tests done (2026-12-13, from AWS CloudShell, lab session)
+## Automated tests
+
+`test/eb-sync.test.js` runs the real script against mock `aws`, `git` and `curl` commands (and a no-op `sleep`), so it touches no AWS environment and no GitHub API. It is part of `npm test`, so the CI runs it on every pull request; it is skipped on Windows, where `flock` is not available.
+
+| Scenario | Expected |
+|---|---|
+| New commit, CI green, healthy | Deployed; recorded as last good; retry counter cleared |
+| Same commit again | No deployment |
+| `/health` fails but `/api/info` answers | Check fails; rollback to the last good version, verified; the failed version is not recorded |
+| Rollback does not recover | `ROLLBACK FAILED` logged and `rollback-failed` written |
+| Environment health `Red` | Check fails |
+| Version never `PROCESSED` / `FAILED` | Environment not updated |
+| `DRY_RUN` with an existing retry counter, or with a failed CI | Counter and last good version unchanged; nothing uploaded |
+| 3 failed attempts | Commit skipped |
+| CI running / CI failed | Waits / never deploys that commit |
+| Environment not `Ready` | Waits |
+| Running version unhealthy | Not recorded as last good |
+| Wrong combinations (QA config pointing at PROD, PROD at QA, `dev`, `feature/*`) | Refused before any call |
+| Target environment follows another branch | Refused |
+| Instance not part of the target environment | Refused |
+| PROD configuration | Updates only `cloud-practice-prod` |
+
+Result: 22 of 22 pass in AWS CloudShell (Node 24) and in the CI (`verify (node 22)`, `verify (node 24)`).
+
+## Tests done against the real QA environment (2026-12-13, first version of the script, from AWS CloudShell)
 
 | Test | Result |
 |---|---|
@@ -71,7 +98,7 @@ The sync is installed by the `postdeploy` hook, so an environment gets it the fi
 | Wrong pair (`test` with `APP_ENV=production`) | Refused, exit code 1 |
 | Forced real run on QA (`FORCE=1`) | Uploaded, created `test-5f9e0cf-20261214033040`, updated QA (Elastic Beanstalk events 03:30:45 → 03:31:06 UTC), `/health` ok, commit matched; 30 seconds in total |
 
-Still to test on the instances after the review: the install hook, the timer, the `ebsync` user, and the update test `1.0.0` → `1.0.1`.
+Still to test on the instances after the review: the install hook, the timer, the `ebsync` user, the instance check, and the update test `1.0.0` → `1.0.1`.
 
 ## How to check it on an instance
 
