@@ -369,7 +369,7 @@ describe('eb-sync.sh (mocked AWS and GitHub)', { skip: SKIP }, () => {
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /ROLLBACK FAILED: the run was stopped during the deploy/);
     assert.notEqual(w.stateFile('rollback-failed'), null);
-    assert.equal(w.stateFile('last-good'), null);
+    assert.equal(w.stateFile('last-good'), OLD_LABEL, 'the interrupted version must not become the last good one');
   });
 
   test('an update refused before anything changed is reported and leaves no marker', () => {
