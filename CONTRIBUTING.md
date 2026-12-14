@@ -131,7 +131,7 @@ Then, on GitHub, open a pull request **to `dev`** (it is the default branch):
 |---|---|---|
 | You start | In Progress | Move the task to *En curso* |
 | You open the pull request | In Review | — |
-| Merged and reviewed, every acceptance criterion met with evidence | Done (closing the issue does it) | Move the task to *Finalizada* |
+| Merged and reviewed, every acceptance criterion met with evidence | Done (closing the issue does it) | Move the task to *Listo* |
 
 Log the hours you actually worked **only in Jira** (*Log work* on your GPW task), never in GitHub. Do not close an issue while an acceptance criterion is still open.
 
