@@ -226,7 +226,7 @@ All read on 2026-12-13.
 
 ## Part B · Implementation (needs the shared app)
 
-> First manual test done on 2026-12-13. The automatic sync with GitHub is **not** in place yet (see A11); until it is, the Auto-deploy column says no.
+> First manual test done on 2026-12-13. The automatic sync chosen in A11 is the pull-based sync described in [elastic-beanstalk-sync.md](elastic-beanstalk-sync.md) (separate pull request). It is not active on the instances until that code is reviewed and promoted, so the Auto-deploy column still says no.
 
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
@@ -279,6 +279,7 @@ Files in `evidence/elastic-beanstalk/`:
 | `prod-home-20261213.jpg` | PROD page: `PROD · production`, branch `main`, same commit |
 | `qa-api-info-20261213.json`, `prod-api-info-20261213.json` | `/api/info` of each environment |
 | `console-environments-20261213.png` | Both environments `Green` in the console |
+| `lab-usage-20261213.png` | Learner Lab panel: "Used $0 of $50" after creating both platforms |
 
 The screenshots were taken through the browser tool, which does not capture the address bar; the URL of each one is in B1.
 
