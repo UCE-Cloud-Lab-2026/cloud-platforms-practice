@@ -5,7 +5,7 @@
 | Owner | Julián |
 | Cross-reviewer | Joel |
 | Research date | 2026-12-13 |
-| Status | Research |
+| Status | Implementation in progress |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -150,7 +150,7 @@ These are the uses AWS describes [1][2][3]:
 - single-page apps (React, Angular, Vue);
 - full-stack framework apps (Next.js, Nuxt, Astro, SvelteKit) with server-side rendering in the app's Region.
 
-### A11. How it applies to our Hello World app (*Planned*, not done)
+### A11. How it applies to our Hello World app (planned before implementing; the result is in Part B)
 - **Mode:**
   - Amplify serves the app in **static mode**: `npm run build` writes `public/build-info.json`, and Amplify publishes `public/`.
   - The Express mode of the same app is shown on Elastic Beanstalk instead. The two platforms show two service models with one codebase.
@@ -196,33 +196,85 @@ All read on 2026-12-13.
 
 ## Part B · Implementation (needs the shared app)
 
-> Pending. Nothing has been deployed yet. Fill in this part only with real results and evidence.
+> Done on 2026-12-13 in the AWS Academy Learner Lab (course 201435, account `116743572590`, Region `us-east-1`). The automatic update test is still pending (B4).
+
+### B0. What changed from the plan in A11
+- **Account.** There is no account of our own; the app runs in the Learner Lab. The lab README does not list Amplify, but the session role is allowed to create Amplify apps and branches (checked with `aws iam simulate-principal-policy`, then confirmed by creating the app).
+- **Console.** The lab opens the **Amplify Hosting** console (the one with branches and `amplify.yml`), not the newer console with `amplify.jsonc` and the fixed `production`/`preview` environments described in A4–A5. Each environment is a connected **branch**; there is no `preview` environment, so `dev` and `feature/*` never build.
+- **Pricing.** No Basic plan applies to this console in the lab: it is billed **per use** (A2 table for Amplify Hosting [17]).
+- **No `amplify.yml` in the repository.** The build settings live in the Amplify app (console), so no platform file is committed.
 
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| QA | `test` | https://test.dtxz8fuo44vmc.amplifyapp.com | Yes (Amplify certificate) | Yes: branch auto-build on push (to be shown in B4) |
+| PROD | `main` | https://main.dtxz8fuo44vmc.amplifyapp.com | Yes (Amplify certificate) | Yes: branch auto-build on push (to be shown in B4) |
+
+Amplify keeps serving both URLs when the lab session is stopped (static files on its CDN), unlike Elastic Beanstalk.
 
 ### B2. Steps followed
-1.
-2.
+1. **GitHub connection.** Amplify console > Create app > GitHub. The organization owner installed the AWS Amplify GitHub App on `UCE-Cloud-Lab-2026` with access to **only** `cloud-platforms-practice`; the repository list showed only that repository.
+2. **App.** Name `cloud-practice-hello` (app ID `dtxz8fuo44vmc`), first branch `main`, no SSR, no service role, standard build instance, Amazon Linux 2023 build image.
+3. **Build settings** (stored in the app):
+
+   ```yaml
+   version: 1
+   frontend:
+     phases:
+       preBuild:
+         commands:
+           - 'npm ci --cache .npm --prefer-offline'
+       build:
+         commands:
+           - 'npm run build'
+     artifacts:
+       baseDirectory: public
+       files:
+         - '**/*'
+     cache:
+       paths:
+         - '.npm/**/*'
+   ```
+
+4. **Branches** (AWS CLI from CloudShell):
+
+   | Branch | Stage | Auto-build | Pull request previews | Variables |
+   |---|---|---|---|---|
+   | `main` | `PRODUCTION` | on | off | `APP_ENV=production` |
+   | `test` | `BETA` | on | off | `APP_ENV=qa` |
+
+   Automatic branch creation is off, so no other branch is connected.
+5. **First builds.** The first `main` build, started by the console, had no commit ID (the page showed `HEAD`). It was rebuilt with `aws amplify start-job --job-type RELEASE --commit-id <sha>`; the `test` build was started the same way. Builds started by a push carry the commit by themselves.
+6. **Check.** Both URLs answered with HTTP 200 about 45 seconds after the builds started.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
 | `APP_ENV` | `qa` | `production` | No |
-| `PLATFORM_NAME` | | | No |
+| `PLATFORM_NAME` | not needed | not needed | No |
+
+The platform, branch and commit come from the build variables Amplify sets (`AWS_APP_ID`, `AWS_BRANCH`, `AWS_COMMIT_ID`), which the app already reads. They were confirmed in the result: `platform: AWS Amplify`, `branch: test` / `main`, `commit: 5f9e0cf…`.
 
 ### B4. Update test (1.0.0 → 1.0.1)
 What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+Files in `evidence/amplify/`:
+
+| File | Shows |
+|---|---|
+| `qa-home-20261213.jpg` | QA page: AWS Amplify, `QA · qa`, branch `test`, `v0.1.0`, commit `5f9e0cf`, static hosting |
+| `prod-home-20261213.jpg` | PROD page: `PROD · production`, branch `main`, same commit |
+| `qa-build-info-20261213.json`, `prod-build-info-20261213.json` | `build-info.json` served by each branch |
+| `console-branches-20261213.png` | Both branches with a successful deployment |
+
+The browser tool does not capture the address bar; the URLs are in B1.
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- **Prices** (Amplify Hosting, pay per use [17], read on 2026-12-13): build USD 0.01 per minute (standard instance), storage USD 0.023 per GB-month, data transfer out USD 0.15 per GB. The free allowances on that page may not apply to a lab account, so they are not counted.
+- **Estimate:** three builds of about one minute (about USD 0.03), a site of a few hundred KB (under USD 0.01 per month), almost no traffic. The whole practice, including the update test, stays under **USD 0.10**, far below the USD 5 limit.
+- **Recorded:** the Learner Lab panel showed "Used $0 of $50" after the first builds (the panel updates with a delay).
+- **Clean-up after the evaluation:** delete the app `cloud-practice-hello` (Amplify console > App settings > General > Delete app), then remove the AWS Amplify GitHub App from the organization if no other app uses it.
 
 ### B7. Cross-review
 Reviewer, date and comments.
