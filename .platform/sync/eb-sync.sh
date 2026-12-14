@@ -10,7 +10,8 @@
 # uses the instance profile (LabInstanceProfile) through the instance metadata service.
 #
 # Settings come from /etc/ebsync/config, written by .platform/hooks/postdeploy/50_ebsync.sh
-# from the environment properties. EBSYNC_CONFIG, EBSYNC_STATE, DRY_RUN and FORCE are for tests.
+# from the environment properties. Test-only switches: EBSYNC_CONFIG, EBSYNC_STATE, DRY_RUN, FORCE,
+# EBSYNC_SKIP_INSTANCE_CHECK (test/eb-sync.test.js runs this script against mocks).
 set -euo pipefail
 
 CONFIG="${EBSYNC_CONFIG:-/etc/ebsync/config}"
@@ -22,6 +23,7 @@ DRY_RUN="${DRY_RUN:-0}"
 FORCE="${FORCE:-0}"
 
 log() { echo "ebsync[${SYNC_BRANCH:-?}]: $*"; }
+refuse() { log "refusing: $*"; exit 1; }
 
 # shellcheck source=/dev/null
 . "$CONFIG"
@@ -29,29 +31,87 @@ log() { echo "ebsync[${SYNC_BRANCH:-?}]: $*"; }
 HEALTH_BASE="${HEALTH_BASE:-http://127.0.0.1}"
 export AWS_DEFAULT_REGION
 
-# One branch per environment, fixed pairs only: test -> QA, main -> PROD.
-case "$SYNC_BRANCH:$APP_ENV" in
-  test:qa | main:production) ;;
-  *) log "refusing branch '$SYNC_BRANCH' for APP_ENV '$APP_ENV'"; exit 1 ;;
+# Fixed triples only: QA can never touch PROD and PROD can never touch QA.
+case "$SYNC_BRANCH:$APP_ENV:$EB_ENVIRONMENT" in
+  test:qa:cloud-practice-qa | main:production:cloud-practice-prod) ;;
+  *) refuse "branch '$SYNC_BRANCH', APP_ENV '$APP_ENV' and environment '$EB_ENVIRONMENT' do not belong together" ;;
 esac
 
 mkdir -p "$STATE"
 exec 9> "$STATE/lock"
 flock -n 9 || { log "another run is still working"; exit 0; }
 
+# The target environment must say it follows this branch...
+TARGET_BRANCH=$(aws elasticbeanstalk describe-configuration-settings --application-name "$EB_APPLICATION" \
+  --environment-name "$EB_ENVIRONMENT" \
+  --query "ConfigurationSettings[0].OptionSettings[?OptionName=='SYNC_BRANCH'].Value | [0]" --output text)
+[ "$TARGET_BRANCH" = "$SYNC_BRANCH" ] || refuse "$EB_ENVIRONMENT follows '$TARGET_BRANCH', not '$SYNC_BRANCH'"
+
+# ...and this instance must be one of its instances.
+if [ "${EBSYNC_SKIP_INSTANCE_CHECK:-0}" != "1" ]; then
+  TOKEN=$(curl -fsS -m 3 -X PUT http://169.254.169.254/latest/api/token \
+    -H "X-aws-ec2-metadata-token-ttl-seconds: 60") || refuse "no instance metadata"
+  INSTANCE_ID=$(curl -fsS -m 3 -H "X-aws-ec2-metadata-token: $TOKEN" \
+    http://169.254.169.254/latest/meta-data/instance-id) || refuse "no instance ID"
+  MEMBERS=$(aws elasticbeanstalk describe-environment-resources --environment-name "$EB_ENVIRONMENT" \
+    --query 'EnvironmentResources.Instances[].Id' --output text)
+  [[ " $(echo $MEMBERS) " == *" $INSTANCE_ID "* ]] || refuse "instance $INSTANCE_ID is not part of $EB_ENVIRONMENT"
+fi
+
+# Helpers ------------------------------------------------------------------------------------
+commit_of() {  # the full commit stored in a version's description: "<branch> <sha> ..."
+  aws elasticbeanstalk describe-application-versions --application-name "$EB_APPLICATION" \
+    --version-labels "$1" --query 'ApplicationVersions[0].Description' --output text | awk '{print $2}'
+}
+
+serves() {  # /health is ok AND /api/info shows the commit; a few tries
+  local health info
+  for _ in $(seq 1 12); do
+    # Read each answer whole before matching, so an early grep exit cannot break the pipe.
+    health=$(curl -fs -m 5 "$HEALTH_BASE/health" || true)
+    info=$(curl -fs -m 5 "$HEALTH_BASE/api/info" || true)
+    if [[ "$health" == *'"status":"ok"'* && "$info" == *"\"commit\":\"$1\""* ]]; then
+      return 0
+    fi
+    sleep 5
+  done
+  return 1
+}
+
+verify() {  # environment Ready on that version, not Red, and the app serves that commit
+  local label="$1" sha="$2" s="" v="" h=""
+  for _ in $(seq 1 60); do
+    read -r s v h < <(aws elasticbeanstalk describe-environments --environment-names "$EB_ENVIRONMENT" \
+      --query 'Environments[0].[Status,VersionLabel,Health]' --output text)
+    [ "$s" = "Ready" ] && break
+    sleep 10
+  done
+  [ "$s" = "Ready" ] || { log "environment still '$s'"; return 1; }
+  [ "$v" = "$label" ] || { log "environment runs '$v', expected '$label'"; return 1; }
+  [ "$h" != "Red" ] || { log "environment health is Red"; return 1; }
+  serves "$sha" || { log "/health or /api/info did not confirm ${sha:0:7}"; return 1; }
+}
+
+deploy_label() {
+  aws elasticbeanstalk update-environment --environment-name "$EB_ENVIRONMENT" --version-label "$1" > /dev/null
+  # Give Elastic Beanstalk time to leave "Ready", so verify cannot read the state before the update.
+  sleep 20
+}
+
 # 1. The commit the branch points to (git protocol, not the rate-limited REST API).
 SHA=$(git ls-remote "https://github.com/$REPO.git" "refs/heads/$SYNC_BRANCH" | cut -f1)
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { log "could not read the branch"; exit 1; }
 
-# 2. The environment must be idle, and the running version tells which commit is live.
+# 2. The environment must be idle; the running version tells which commit is live.
 read -r STATUS RUNNING_LABEL < <(aws elasticbeanstalk describe-environments \
   --application-name "$EB_APPLICATION" --environment-names "$EB_ENVIRONMENT" --no-include-deleted \
   --query 'Environments[0].[Status,VersionLabel]' --output text)
 [ "$STATUS" = "Ready" ] || { log "environment is $STATUS, waiting"; exit 0; }
-RUNNING_SHA=$(aws elasticbeanstalk describe-application-versions --application-name "$EB_APPLICATION" \
-  --version-labels "$RUNNING_LABEL" --query 'ApplicationVersions[0].Description' --output text | awk '{print $2}')
+RUNNING_SHA=$(commit_of "$RUNNING_LABEL")
+
 if [ "$RUNNING_SHA" = "$SHA" ] && [ "$FORCE" != "1" ]; then
-  echo "$RUNNING_LABEL" > "$STATE/last-good"
+  # Record it as the last good version only once it is proven healthy.
+  if [ "$DRY_RUN" != "1" ] && serves "$SHA"; then echo "$RUNNING_LABEL" > "$STATE/last-good"; fi
   log "up to date at ${SHA:0:7}"; exit 0
 fi
 
@@ -60,7 +120,7 @@ ATTEMPTS=$(cat "$STATE/attempts-$SHA" 2>/dev/null || echo 0)
 [ "$ATTEMPTS" -lt "$MAX_ATTEMPTS" ] || { log "${SHA:0:7} failed $ATTEMPTS times, skipped until a new commit"; exit 0; }
 
 # 4. CI must have finished with success for every required check (latest run of each name).
-CHECKS=$(curl -fsS -H "Accept: application/vnd.github+json" \
+CHECKS=$(curl -fsS -m 20 -H "Accept: application/vnd.github+json" \
   "https://api.github.com/repos/$REPO/commits/$SHA/check-runs?per_page=100")
 CI=$(printf '%s' "$CHECKS" | python3 -c '
 import json, sys
@@ -75,17 +135,22 @@ for name in sys.argv[1:]:
 print(result)' "${REQUIRED_CHECKS[@]}")
 case "$CI" in
   pending) log "CI not finished for ${SHA:0:7}, waiting"; exit 0 ;;
-  failure) echo "$MAX_ATTEMPTS" > "$STATE/attempts-$SHA"; log "CI failed for ${SHA:0:7}, not deploying"; exit 0 ;;
+  failure)
+    [ "$DRY_RUN" = "1" ] || echo "$MAX_ATTEMPTS" > "$STATE/attempts-$SHA"
+    log "CI failed for ${SHA:0:7}, not deploying"; exit 0 ;;
 esac
 
-log "deploying ${SHA:0:7} (running: ${RUNNING_SHA:0:7})"
-echo $((ATTEMPTS + 1)) > "$STATE/attempts-$SHA"
-[ -s "$STATE/last-good" ] || echo "$RUNNING_LABEL" > "$STATE/last-good"
+# 5. Where to go back if the new version fails: the last version proven healthy.
+ROLLBACK_LABEL=$(cat "$STATE/last-good" 2>/dev/null || true)
+if [ -z "$ROLLBACK_LABEL" ] && [ -n "$RUNNING_SHA" ] && serves "$RUNNING_SHA"; then
+  ROLLBACK_LABEL="$RUNNING_LABEL"
+  [ "$DRY_RUN" = "1" ] || echo "$ROLLBACK_LABEL" > "$STATE/last-good"
+fi
 
-# 5. Build the bundle from that exact commit.
+# 6. Build the bundle from that exact commit.
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-curl -fsSL "https://codeload.github.com/$REPO/tar.gz/$SHA" | tar -xz -C "$WORK" --strip-components=1
+curl -fsSL -m 60 "https://codeload.github.com/$REPO/tar.gz/$SHA" | tar -xz -C "$WORK" --strip-components=1
 (cd "$WORK" && APP_ENV="$APP_ENV" PLATFORM_NAME="AWS Elastic Beanstalk" GIT_BRANCH="$SYNC_BRANCH" \
   COMMIT_SHA="$SHA" node scripts/build-info.js)
 (cd "$WORK" && python3 - <<'PY'
@@ -101,48 +166,48 @@ with zipfile.ZipFile("bundle.zip", "w", zipfile.ZIP_DEFLATED) as z:
 PY
 )
 LABEL="$SYNC_BRANCH-${SHA:0:7}-$(date -u +%Y%m%d%H%M%S)"
-if [ "$DRY_RUN" = "1" ]; then log "dry run: would deploy $LABEL"; rm -f "$STATE/attempts-$SHA"; exit 0; fi
+if [ "$DRY_RUN" = "1" ]; then log "dry run: would deploy $LABEL (rollback: ${ROLLBACK_LABEL:-none})"; exit 0; fi
 
-# 6. Upload, register and deploy.
+# From here on, this run counts as an attempt.
+echo $((ATTEMPTS + 1)) > "$STATE/attempts-$SHA"
+log "deploying ${SHA:0:7} (running: ${RUNNING_SHA:0:7}, rollback: ${ROLLBACK_LABEL:-none})"
+
+# 7. Upload and register; deploy only a version that Elastic Beanstalk finished processing.
 BUCKET=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
 aws s3 cp "$WORK/bundle.zip" "s3://$BUCKET/$EB_APPLICATION/$LABEL.zip" --only-show-errors
 aws elasticbeanstalk create-application-version --application-name "$EB_APPLICATION" --version-label "$LABEL" \
   --description "$SYNC_BRANCH $SHA ebsync" --source-bundle "S3Bucket=$BUCKET,S3Key=$EB_APPLICATION/$LABEL.zip" \
   --process > /dev/null
+PROCESSED=0
 for _ in $(seq 1 40); do
   V=$(aws elasticbeanstalk describe-application-versions --application-name "$EB_APPLICATION" \
     --version-labels "$LABEL" --query 'ApplicationVersions[0].Status' --output text)
-  [ "$V" = "PROCESSED" ] && break
+  [ "$V" = "PROCESSED" ] && { PROCESSED=1; break; }
   [ "$V" = "FAILED" ] && { log "bundle rejected by Elastic Beanstalk"; exit 1; }
   sleep 3
 done
-aws elasticbeanstalk update-environment --environment-name "$EB_ENVIRONMENT" --version-label "$LABEL" > /dev/null
-# Give Elastic Beanstalk time to leave "Ready", so the check below cannot read the state before the update.
-sleep 20
+[ "$PROCESSED" = "1" ] || { log "version $LABEL not processed in time; environment left unchanged"; exit 1; }
 
-# 7. Verify: environment Ready on the new version, then /health and the commit in /api/info.
-verify() {
-  for _ in $(seq 1 60); do
-    read -r S V H < <(aws elasticbeanstalk describe-environments --environment-names "$EB_ENVIRONMENT" \
-      --query 'Environments[0].[Status,VersionLabel,Health]' --output text)
-    [ "$S" = "Ready" ] && break
-    sleep 10
-  done
-  [ "$S" = "Ready" ] && [ "$V" = "$1" ] && [ "$H" != "Red" ] || return 1
-  for _ in $(seq 1 12); do
-    curl -fs "$HEALTH_BASE/health" | grep -q '"status":"ok"' && break
-    sleep 5
-  done
-  curl -fs "$HEALTH_BASE/api/info" | grep -q "\"$2\""
-}
+deploy_label "$LABEL"
 
+# 8. Verify; record the version as good only after it is proven healthy; otherwise roll back and verify that too.
 if verify "$LABEL" "$SHA"; then
   echo "$LABEL" > "$STATE/last-good"
   rm -f "$STATE/attempts-$SHA"
   log "deployed ${SHA:0:7} as $LABEL; health ok"
-else
-  GOOD=$(cat "$STATE/last-good")
-  log "verification failed for $LABEL, rolling back to $GOOD"
-  aws elasticbeanstalk update-environment --environment-name "$EB_ENVIRONMENT" --version-label "$GOOD" > /dev/null
+  exit 0
+fi
+
+if [ -z "$ROLLBACK_LABEL" ]; then
+  log "verification failed for $LABEL and there is no healthy version to go back to"
   exit 1
 fi
+log "verification failed for $LABEL, rolling back to $ROLLBACK_LABEL"
+deploy_label "$ROLLBACK_LABEL"
+if verify "$ROLLBACK_LABEL" "$(commit_of "$ROLLBACK_LABEL")"; then
+  log "rollback to $ROLLBACK_LABEL done; health ok"
+else
+  date -u +%FT%TZ > "$STATE/rollback-failed"
+  log "ROLLBACK FAILED: $EB_ENVIRONMENT is not healthy on $ROLLBACK_LABEL; a person must check it"
+fi
+exit 1
