@@ -5,7 +5,7 @@
 | Owner | Julián |
 | Cross-reviewer | Joel |
 | Research date | 2026-12-13 |
-| Status | Research |
+| Status | Implementation in progress |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -156,28 +156,29 @@
   - background processing with the worker tier.
 
 ### A11. Automatic delivery from GitHub: options compared
-| Criterion | 1. GitHub Actions with OIDC | 2. AWS CodePipeline with a GitHub connection (*selected*) | 3. EB CLI `eb deploy` |
-|---|---|---|---|
-| Cost | About USD 0 in AWS (S3 versions) | V2: USD 0.002 per action-execution minute, 100 free minutes per month. Optional CodeBuild `general1.small`: USD 0.005 per minute, 100 free minutes per month [17][18] | USD 0 |
-| Complexity | Medium to high: OIDC identity provider, IAM role, trust policy with the immutable subject (`repo:<org>@<org-id>/<repo>@<repo-id>:ref:refs/heads/<branch>`), workflow [19] | Medium: console wizard; one pipeline per branch; GitHub App connection [16] | Low |
-| Time to set up | About 2 h | About 1–1.5 h | About 30 min |
-| Security | No long-lived keys | No keys in GitHub; access through the GitHub App [16] | Needs local AWS credentials |
-| Permissions needed | Create an IAM identity provider and a role | Install the AWS connector GitHub App on the organization; service roles created by the console | An IAM user or session with deploy rights |
-| Automatic sync | Yes, on push | Yes, on push to the pipeline's branch [16] | **No** (manual) |
-| Easy to show the instructor | Workflow run in GitHub | Pipeline view in AWS: commit, then build, then deploy | Terminal only |
-| Easy to delete | Role and identity provider | Pipelines, connection, CodeBuild project, roles, artifact bucket | Nothing extra |
-| Depends on GitHub Actions | **Yes** | No | No |
+The environments run in an **AWS Academy Learner Lab** account (course 201435, account `116743572590`), not in an account of our own. The lab decides which options are possible. Checked on 2026-12-13 in the lab with `aws iam simulate-principal-policy` on the session role `voclabs`, plus the lab README:
 
-**Selected: option 2, AWS CodePipeline with a GitHub connection.**
-- **Automatic sync.** It meets the instructor's requirement of automatic sync with GitHub branches and environments.
-- **Independent of GitHub Actions.** It does not depend on GitHub Actions, which does not start runs on push or pull request in this repository today.
-- **No long-lived credentials.** It needs no IAM user and no long-lived keys.
-- **Easy to demonstrate.** The pipeline view shows the commit that started each deployment.
-- **Costs about nothing.** Its cost fits inside the free allowances for a few runs.
+| Action | Result in the lab |
+|---|---|
+| `elasticbeanstalk:CreateEnvironment` | allowed |
+| `codepipeline:CreatePipeline` | allowed |
+| `codebuild:CreateProject` | **explicit deny** |
+| `codeconnections:CreateConnection` | **explicit deny** |
+| Create IAM roles, users or identity providers | not allowed (README: "You cannot create roles") |
 
-Option 3 alone does not meet the requirement. Option 1 stays as the alternative if GitHub Actions starts working.
+| Option | Works in the lab? | Credentials | Automatic sync | Decision |
+|---|---|---|---|---|
+| 1. GitHub Actions with OIDC | **No**: needs an IAM identity provider and a role | None stored | Yes | Not possible |
+| 2. CodePipeline with a GitHub connection | **No**: CodeConnections and CodeBuild are denied | None stored | Yes | Not possible |
+| 3. GitHub Actions with the lab's temporary keys as environment secrets | Technically yes; keys expire with every 4-hour session | Lab keys stored in GitHub | Yes, while the keys are valid | **Not authorized**: no AWS Academy rule found that allows storing lab credentials in a third-party service |
+| 4. Self-hosted GitHub Actions runner on a lab EC2 instance | Yes | Instance profile, nothing stored | Yes | **Not authorized**: GitHub advises against self-hosted runners on public repositories |
+| 5. Local sync on the owner's computer (poll `test` and `main`, deploy with AWS CLI) | Yes | Lab keys only in the owner's `~/.aws/credentials` | Yes, while the computer is on and the session is active | Candidate |
+| 6. In-environment sync (a timer on each instance polls its branch and deploys through `LabInstanceProfile`) | Yes (*Not verified* yet) | Instance profile, nothing stored | Yes, while the session is active | Candidate |
+| 7. Manual deployment (CloudShell script or `eb deploy`) | Yes | Lab session | **No** | Used only for the first test |
 
-### A12. How it applies to our Hello World app (*Planned*, not done)
+The comparison of the candidates and the final choice are in Part B once they are tested.
+
+### A12. How it applies to our Hello World app (first version done, see Part B)
 - **Mode.** Express mode: `npm start` runs `server.js`. It serves the page and `/health`, and `/api/info` reports the runtime details. This is the server counterpart of the static deployment on Amplify.
 - **Platform and Region.** Node.js 22 on Amazon Linux 2023, Region `us-east-1`. Only this practice's resources live there.
 - **Application and environments.** Application `cloud-practice-hello`, two **single-instance** `t3.micro` environments, no load balancer:
@@ -187,23 +188,14 @@ Option 3 alone does not meet the requirement. Option 1 stays as the alternative 
   | `cloud-practice-qa` | `test` | `qa` | `test` | `AWS Elastic Beanstalk` |
   | `cloud-practice-prod` | `main` | `production` | `main` | `AWS Elastic Beanstalk` |
 
-- **Pipelines.** Two pipelines, one per branch, so a push to `dev` or `feature/*` deploys nothing:
-  - `cloud-practice-eb-qa`: Source (GitHub connection, branch `test`), then Build, then Deploy (Elastic Beanstalk, `cloud-practice-qa`).
-  - `cloud-practice-eb-prod`: the same with branch `main` and `cloud-practice-prod`.
-- **Build stage.** Optional and recommended: CodeBuild runs `npm ci`, `npm test` and `npm run build`, with `COMMIT_SHA` taken from the CodeBuild source version variable (*Not verified*). The page then shows the commit, because `server.js` serves the `build-info.json` written by the build.
+- **Delivery.** Only `test` deploys to QA and only `main` to PROD; `dev`, `feature/*` and pull requests deploy nothing. The mechanism is one of the candidates in A11 (5 or 6), still to be decided and tested.
+- **Build.** The deploy step writes `public/build-info.json` with the commit and branch before zipping, because `server.js` serves that file and `/api/info` from it.
 - **Verification.**
   - The page and `/api/info` show the version, environment, branch and commit.
   - These are checked against the commit shown in the pipeline execution and the running version in the environment.
   - `/health` answers `ok`.
-- **Automatic update test.** Merge a change into `test`. Confirm that only the QA pipeline runs and that PROD keeps the old version. Then promote to `main`.
-- **Clean-up.** Delete in this order:
-  1. The pipelines.
-  2. The CodeBuild project.
-  3. The environments, then the application with its versions.
-  4. Only this practice's objects in the S3 buckets.
-  5. The GitHub connection.
-  6. The roles created for this practice.
-  7. Its CloudWatch log groups.
+- **Automatic update test.** Merge a change into `test`. Confirm that only QA changes and that PROD keeps the old version. Then promote to `main`.
+- **Clean-up.** See B6.
 
 ### A13. References
 All read on 2026-12-13.
@@ -234,33 +226,73 @@ All read on 2026-12-13.
 
 ## Part B · Implementation (needs the shared app)
 
-> Pending. Nothing has been deployed yet. Fill in this part only with real results and evidence.
+> First manual test done on 2026-12-13. The automatic sync with GitHub is **not** in place yet (see A11); until it is, the Auto-deploy column says no.
 
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| QA | `test` | http://cloud-practice-qa-2590.us-east-1.elasticbeanstalk.com | No (single instance, no certificate) | Not yet |
+| PROD | `main` | http://cloud-practice-prod-2590.us-east-1.elasticbeanstalk.com | No (single instance, no certificate) | Not yet |
+
+Both environments answer only while a Learner Lab session is running: the lab stops the EC2 instances when the session ends.
 
 ### B2. Steps followed
-1.
-2.
+1. **Account checked.** AWS Academy Learner Lab, course 201435, AWS account `116743572590`, session role `voclabs`, Region `us-east-1`. This account holds nothing of Subastas en Vivo (that project uses another account).
+2. **Permissions checked** with `aws iam simulate-principal-policy` (see A11). `LabRole` may create application versions, update environments and write to S3.
+3. **Deploy script.** In AWS CloudShell (it uses the lab session, so no keys are copied anywhere), a script:
+   1. clones the public repository at the branch to deploy;
+   2. runs `node scripts/build-info.js` with `APP_ENV`, `PLATFORM_NAME`, `GIT_BRANCH` and `COMMIT_SHA`, so the page shows the branch and commit;
+   3. zips `package.json`, `package-lock.json`, `server.js`, `src/` and `public/`;
+   4. uploads the zip to the bucket `elasticbeanstalk-us-east-1-<account>` and creates the application version `<branch>-<sha7>-<UTC time>`;
+   5. creates the environment if it does not exist, otherwise updates it to the new version.
+4. **Environment settings** (the same for both, except `APP_ENV`):
+
+   | Setting | Value |
+   |---|---|
+   | Platform | `64bit Amazon Linux 2023 v6.12.7 running Node.js 22` |
+   | Type | Single instance (no load balancer, no NAT gateway) |
+   | Instance | `t3.micro`, 8 GB gp3, IMDSv1 disabled |
+   | Service role | `LabRole` (the lab does not allow creating roles) |
+   | Instance profile | `LabInstanceProfile` |
+   | Health reporting | Basic |
+   | Tags | `project=cloud-practice`, `owner=julian`, `env=<qa or production>` |
+
+5. **First deployment** (manual test): `test` at `5f9e0cf` to `cloud-practice-qa`, `main` at `5f9e0cf` to `cloud-practice-prod`. Both environments went from `Launching` to `Ready / Green` in about 2.5 minutes; the pages answered about 90 seconds after the command.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
 | `APP_ENV` | `qa` | `production` | No |
-| `PLATFORM_NAME` | | | No |
+| `PLATFORM_NAME` | `AWS Elastic Beanstalk` | `AWS Elastic Beanstalk` | No |
+
+Set as environment properties of each environment, not in the repository. `GIT_BRANCH` and `COMMIT_SHA` are only used at build time.
 
 ### B4. Update test (1.0.0 → 1.0.1)
 What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+Files in `evidence/elastic-beanstalk/`:
+
+| File | Shows |
+|---|---|
+| `qa-home-20261213.jpg` | QA page: platform, `QA · qa`, branch `test`, version `v0.1.0`, commit `5f9e0cf` |
+| `prod-home-20261213.jpg` | PROD page: `PROD · production`, branch `main`, same commit |
+| `qa-api-info-20261213.json`, `prod-api-info-20261213.json` | `/api/info` of each environment |
+| `console-environments-20261213.png` | Both environments `Green` in the console |
+
+The screenshots were taken through the browser tool, which does not capture the address bar; the URL of each one is in B1.
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- **Budget.** Lab budget USD 50; this practice may use at most USD 5. The lab panel showed "Used $0 of $50" right after the deployment (the panel updates with a delay).
+- **Estimate**, us-east-1 prices from A2, for both environments together:
+
+  | State | Per hour | Per day |
+  |---|---|---|
+  | Session running (2 × `t3.micro` + 2 public IPv4 + 16 GB gp3) | about USD 0.033 | — |
+  | Session stopped (the two public IPv4 addresses and the disks keep billing) | about USD 0.012 | about USD 0.29 |
+
+  Until Wednesday 16/12 with about 10 session hours: about USD 1.20. Left until the course ends (3/03/2027) they would cost more than USD 20, so they **must be terminated after the evaluation**.
+- **Clean-up**, in this order: terminate `cloud-practice-qa` and `cloud-practice-prod`; delete the application `cloud-practice-hello` with its versions; delete only the `cloud-practice-hello/` objects in the Elastic Beanstalk bucket.
 
 ### B7. Cross-review
 Reviewer, date and comments.
