@@ -31,14 +31,16 @@ So each environment **pulls** instead of being pushed to. This is **automatic sy
 |---|---|
 | One branch per environment | Only two fixed combinations run: `test` + `APP_ENV=qa` + `cloud-practice-qa`, and `main` + `APP_ENV=production` + `cloud-practice-prod`. Anything else stops before any call |
 | No code from pull requests, forks or feature branches | It reads only `refs/heads/test` or `refs/heads/main`. Those branches change only through reviewed pull requests with green CI (repository rulesets) |
-| CI must pass | Latest run of each required check must be `completed` and `success` |
+| CI must pass | Latest run of each required check must be `completed` and `success`, and only runs created by GitHub Actions count (`app.slug` = `github-actions`), so another app cannot report a green check with the same name |
 | Deploy only a new commit, never the same one twice | The running version's description holds the full commit; equal commit means no action |
 | No parallel deployments | `flock` lock, and the timer starts the next run 2 minutes after the previous one **ends** (`OnUnitInactiveSec`); it also waits while the environment is not `Ready` |
 | No infinite loops | A deployment creates no commit, and the same commit is never deployed again |
 | Limited retries | At most 3 attempts per commit; a commit whose CI failed is never deployed |
 | Check after deploying | Environment `Ready` on the new version and not `Red`, **and** `/health` = `ok` **and** `/api/info` shows exactly that commit; any one failing fails the check |
 | Only processed versions | If Elastic Beanstalk has not finished processing the new version after the wait, the environment is left unchanged |
-| Rollback | Back to the last version proven healthy, and the rollback is verified the same way. If it does not recover, the run logs `ROLLBACK FAILED` and writes `/var/lib/ebsync/rollback-failed` for a person to act. Every version stays in the application for a manual rollback from the console |
+| Rollback | Back to the last version proven healthy, and the rollback is verified the same way. If it does not recover, if Elastic Beanstalk refuses to start it (for example, the environment is still `Updating` after the wait), or if the run is stopped during the deployment or the rollback, the run logs `ROLLBACK FAILED` and writes `/var/lib/ebsync/rollback-failed` for a person to act. Every version stays in the application for a manual rollback from the console |
+| Time limit | The slowest possible run (deployment and rollback, every wait at its limit) takes about 33 minutes; the service allows 45 (`TimeoutStartSec=45min`). A test computes the worst case from the waits in the script and checks the service value |
+| Safe configuration | `/etc/ebsync/config` is parsed, never sourced: only the five known keys and plain values (letters, digits, `.`, `_`, `/`, `-`). The install hook applies the same rule and disables the sync if a property does not match |
 | Last good version | Recorded only after its health and commit are confirmed, never before deploying |
 | Dry run | `DRY_RUN=1` changes no state: no retry counter, no last good version, no upload, no deployment |
 | No secrets | No keys anywhere: the AWS CLI uses the instance profile through the instance metadata service (IMDSv2). The GitHub calls need no token |
@@ -75,6 +77,12 @@ The sync is installed by the `postdeploy` hook, so an environment gets it the fi
 | Same commit again | No deployment |
 | `/health` fails but `/api/info` answers | Check fails; rollback to the last good version, verified; the failed version is not recorded |
 | Rollback does not recover | `ROLLBACK FAILED` logged and `rollback-failed` written |
+| Environment stuck `Updating`, so the rollback is refused | `ROLLBACK FAILED` logged and `rollback-failed` written |
+| Run stopped (SIGTERM, as systemd does at the timeout) during the deployment or the rollback | `ROLLBACK FAILED` logged and `rollback-failed` written |
+| Update refused before anything changed | Reported; environment unchanged; no marker |
+| Config value with shell code, command substitution or an unknown key | Refused; nothing runs |
+| Green check with the right name from another app / failed Actions run hidden behind it | Waits / never deploys |
+| Service timeout against the worst case of the waits (runs on every platform) | `TimeoutStartSec` covers it with 10 minutes of margin |
 | Environment health `Red` | Check fails |
 | Version never `PROCESSED` / `FAILED` | Environment not updated |
 | `DRY_RUN` with an existing retry counter, or with a failed CI | Counter and last good version unchanged; nothing uploaded |
@@ -87,7 +95,7 @@ The sync is installed by the `postdeploy` hook, so an environment gets it the fi
 | Instance not part of the target environment | Refused |
 | PROD configuration | Updates only `cloud-practice-prod` |
 
-Result: 22 of 22 pass in AWS CloudShell (Node 24) and in the CI (`verify (node 22)`, `verify (node 24)`).
+Result: the first 22 passed in AWS CloudShell (Node 24) and in the CI. After the review of PR #19, 31 of 31 pass in the CI (`verify (node 22)`, `verify (node 24)`); on Windows only the timeout check runs.
 
 ## Tests done against the real QA environment (2026-12-13, first version of the script, from AWS CloudShell)
 

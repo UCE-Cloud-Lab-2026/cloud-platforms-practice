@@ -29,11 +29,24 @@ mv -f /opt/ebsync/eb-sync.sh.new /opt/ebsync/eb-sync.sh
 TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
 REGION=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/region)
 
+APP_ENV=$(prop APP_ENV)
+EB_APPLICATION=$(prop EB_APPLICATION)
+EB_ENVIRONMENT=$(prop EB_ENVIRONMENT)
+
+# Only plain values reach the config (the sync parses it with the same rule and never sources it).
+for value in "$SYNC_BRANCH" "$APP_ENV" "$EB_APPLICATION" "$EB_ENVIRONMENT" "$REGION"; do
+  if ! [[ "$value" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+    systemctl disable --now ebsync.timer 2>/dev/null || true
+    echo "ebsync: an environment property is empty or has characters that are not allowed; sync disabled"
+    exit 0
+  fi
+done
+
 cat > /etc/ebsync/config.new <<EOF
 SYNC_BRANCH='$SYNC_BRANCH'
-APP_ENV='$(prop APP_ENV)'
-EB_APPLICATION='$(prop EB_APPLICATION)'
-EB_ENVIRONMENT='$(prop EB_ENVIRONMENT)'
+APP_ENV='$APP_ENV'
+EB_APPLICATION='$EB_APPLICATION'
+EB_ENVIRONMENT='$EB_ENVIRONMENT'
 AWS_DEFAULT_REGION='$REGION'
 EOF
 chmod 0644 /etc/ebsync/config.new
@@ -50,7 +63,10 @@ User=ebsync
 Group=ebsync
 Environment=HOME=/var/lib/ebsync
 ExecStart=/opt/ebsync/eb-sync.sh
-TimeoutStartSec=20min
+# Worst case of one run is about 33 minutes (deployment + rollback, every wait at its limit);
+# test/eb-sync.test.js checks this value against the waits in eb-sync.sh. On a stop the script
+# still logs it and, during a deployment or rollback, writes /var/lib/ebsync/rollback-failed.
+TimeoutStartSec=45min
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict

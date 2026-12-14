@@ -12,6 +12,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const SCRIPT = path.join(__dirname, '..', '.platform', 'sync', 'eb-sync.sh');
+const HOOK = path.join(__dirname, '..', '.platform', 'hooks', 'postdeploy', '50_ebsync.sh');
 const has = (cmd) => spawnSync('bash', ['-c', `command -v ${cmd}`]).status === 0;
 const SKIP =
   process.platform === 'win32' || !['bash', 'flock', 'tar', 'python3'].every(has)
@@ -41,7 +42,13 @@ case "$*" in
     mkdir -p "$M/versions"; arg --description "$@" > "$M/versions/$(arg --version-label "$@")" ;;
   *update-environment*)
     [ "$(arg --environment-name "$@")" = "$(cat "$M/own-env")" ] || { echo "WRONG ENVIRONMENT" >> "$M/calls.log"; exit 9; }
-    arg --version-label "$@" > "$M/label" ;;
+    # Like AWS: an environment that is not Ready refuses the update.
+    if [ "$(cat "$M/status")" != "Ready" ] || [ -f "$M/refuse-update" ]; then
+      echo "An error occurred (InvalidParameterValue): Environment is in an invalid state for this operation. Must be Ready." >&2
+      exit 254
+    fi
+    arg --version-label "$@" > "$M/label"
+    if [ -f "$M/stick-on-update" ]; then echo Updating > "$M/status"; fi ;;
   "s3 cp"*) ;;
   *) echo "unexpected aws call: $*" >&2; exit 2 ;;
 esac
@@ -63,6 +70,16 @@ case "$url" in
 esac
 `;
 
+// Mock sleep: returns at once; with "term-after-updates" it stops the script (SIGTERM, as systemd does
+// at TimeoutStartSec) once that many update-environment calls were made.
+const SLEEP_MOCK = String.raw`#!/usr/bin/env bash
+M="$MOCK_DIR"
+if [ -f "$M/term-after-updates" ] && [ "$(grep -c update-environment "$M/calls.log")" -ge "$(cat "$M/term-after-updates")" ]; then
+  kill -TERM "$PPID"
+fi
+exit 0
+`;
+
 const GIT_MOCK = `#!/usr/bin/env bash
 printf '%s\\trefs/heads/x\\n' "$(cat "$MOCK_DIR/branch-sha")"
 `;
@@ -76,8 +93,8 @@ function write(file, content, mode) {
   fs.writeFileSync(file, content, mode ? { mode } : undefined);
 }
 
-function checks(conclusion, status = 'completed') {
-  const run = (name) => ({ name, status, conclusion, started_at: '2026-12-13T00:00:00Z' });
+function checks(conclusion, status = 'completed', slug = 'github-actions') {
+  const run = (name) => ({ name, status, conclusion, started_at: '2026-12-13T00:00:00Z', app: { slug } });
   return JSON.stringify({ check_runs: [run('verify (node 22)'), run('verify (node 24)')] });
 }
 
@@ -113,6 +130,7 @@ function world({ branch = 'test', appEnv = 'qa', envName = 'cloud-practice-qa' }
   return {
     m,
     state,
+    config: path.join(dir, 'config'),
     run(extraEnv = {}) {
       const r = spawnSync('bash', [SCRIPT], {
         encoding: 'utf8',
@@ -146,7 +164,7 @@ describe('eb-sync.sh (mocked AWS and GitHub)', { skip: SKIP }, () => {
     write(path.join(bin, 'aws'), AWS_MOCK, 0o755);
     write(path.join(bin, 'curl'), CURL_MOCK, 0o755);
     write(path.join(bin, 'git'), GIT_MOCK, 0o755);
-    write(path.join(bin, 'sleep'), '#!/usr/bin/env bash\nexit 0\n', 0o755);
+    write(path.join(bin, 'sleep'), SLEEP_MOCK, 0o755);
     // Minimal source tree like the GitHub tarball (one top folder).
     const src = path.join(root, 'src', 'repo-x');
     write(path.join(src, 'package.json'), '{"name":"x","version":"1.0.1"}\n');
@@ -320,5 +338,123 @@ describe('eb-sync.sh (mocked AWS and GitHub)', { skip: SKIP }, () => {
     assert.equal(r.code, 0, r.out);
     assert.ok(prod.updates().every((l) => l.includes('--environment-name cloud-practice-prod')));
     assert.doesNotMatch(prod.calls(), /WRONG ENVIRONMENT/);
+  });
+  // Review of PR #19 (Steven): rollback paths, config parsing and the origin of the CI checks.
+
+  test('review 2: a rollback that Elastic Beanstalk refuses (environment stuck Updating) leaves the marker', () => {
+    w.setState('last-good', OLD_LABEL);
+    w.set('stick-on-update', '1');
+    const r = w.run();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /environment still 'Updating'/);
+    assert.match(r.out, /ROLLBACK FAILED: could not start the rollback to test-aaaaaaa-/);
+    assert.notEqual(w.stateFile('rollback-failed'), null);
+    assert.equal(w.updates().length, 2, 'the new version and the refused rollback');
+    assert.match(w.stateFile('last-good'), /^test-aaaaaaa-/);
+  });
+
+  test('review 1: a run stopped by systemd during the rollback still leaves the marker', () => {
+    w.setState('last-good', OLD_LABEL);
+    w.set('unhealthy', NEW_SHA.slice(0, 7));
+    w.set('term-after-updates', '2');
+    const r = w.run();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ROLLBACK FAILED: the run was stopped during the rollback/);
+    assert.notEqual(w.stateFile('rollback-failed'), null);
+  });
+
+  test('review 1: a run stopped while deploying the new version also leaves the marker', () => {
+    w.set('term-after-updates', '1');
+    const r = w.run();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ROLLBACK FAILED: the run was stopped during the deploy/);
+    assert.notEqual(w.stateFile('rollback-failed'), null);
+    assert.equal(w.stateFile('last-good'), null);
+  });
+
+  test('an update refused before anything changed is reported and leaves no marker', () => {
+    w.set('refuse-update', '1');
+    const r = w.run();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /refused the update to test-bbbbbbb-\d+; environment left unchanged/);
+    assert.equal(w.stateFile('rollback-failed'), null);
+    assert.equal(fs.readFileSync(path.join(w.m, 'label'), 'utf8').trim(), OLD_LABEL);
+  });
+
+  test('review 3: the config is parsed, not sourced, so a value cannot run shell code', () => {
+    fs.writeFileSync(
+      w.config,
+      [
+        `SYNC_BRANCH='test'; touch "$MOCK_DIR/pwned"; x=''`,
+        "APP_ENV='qa'",
+        "EB_APPLICATION='cloud-practice-hello'",
+        "EB_ENVIRONMENT='cloud-practice-qa'",
+        "AWS_DEFAULT_REGION='us-east-1'",
+        '',
+      ].join('\n'),
+    );
+    const r = w.run();
+    assert.equal(r.code, 1);
+    assert.match(r.out, /unsafe value for SYNC_BRANCH/);
+    assert.equal(fs.existsSync(path.join(w.m, 'pwned')), false, 'the injected command must not run');
+    assert.equal(w.calls(), '');
+  });
+
+  test('review 3: unknown settings and command substitutions in the config are refused', () => {
+    fs.appendFileSync(w.config, 'PATH=/tmp/evil\n');
+    assert.match(w.run().out, /unknown setting 'PATH'/);
+    const other = world();
+    fs.writeFileSync(other.config, fs.readFileSync(other.config, 'utf8').replace("APP_ENV='qa'", 'APP_ENV=$(touch "$MOCK_DIR/pwned")'));
+    const r = other.run();
+    assert.equal(r.code, 1);
+    assert.match(r.out, /unsafe value for APP_ENV/);
+    assert.equal(fs.existsSync(path.join(other.m, 'pwned')), false);
+  });
+
+  test('review 4: a green check with the right name from another app does not count', () => {
+    w.set('checks.json', checks('success', 'completed', 'someone-elses-app'));
+    const r = w.run();
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /CI not finished/);
+    assert.equal(w.updates().length, 0);
+  });
+
+  test('review 4: a failed GitHub Actions run is not hidden by a green check from another app', () => {
+    const actions = JSON.parse(checks('failure')).check_runs;
+    const other = JSON.parse(checks('success', 'completed', 'someone-elses-app')).check_runs.map((c) => ({
+      ...c,
+      started_at: '2026-12-14T00:00:00Z',
+    }));
+    w.set('checks.json', JSON.stringify({ check_runs: [...actions, ...other] }));
+    assert.match(w.run().out, /CI failed/);
+    assert.equal(w.updates().length, 0);
+  });
+});
+
+// Runs everywhere (no bash needed): the systemd timeout must cover the slowest possible run.
+describe('eb-sync timing', () => {
+  test('review 1: TimeoutStartSec covers a deployment and its rollback with every wait at its limit', () => {
+    const script = fs.readFileSync(SCRIPT, 'utf8');
+    const hook = fs.readFileSync(HOOK, 'utf8');
+    const n = (name) => {
+      const m = script.match(new RegExp(`\\b${name}=(\\d+)`));
+      assert.ok(m, `${name} is defined in eb-sync.sh`);
+      return Number(m[1]);
+    };
+    const serves = n('SERVE_TRIES') * (n('SERVE_WAIT') + 2 * n('HTTP_TIMEOUT'));
+    const verify = n('READY_TRIES') * n('READY_WAIT') + serves;
+    const worst =
+      serves + // checking the running version before deploying
+      n('GITHUB_TIMEOUT') +
+      n('DOWNLOAD_TIMEOUT') +
+      n('PROCESS_TRIES') * n('PROCESS_WAIT') +
+      2 * (n('SETTLE_WAIT') + verify); // the deployment and the rollback
+    const t = hook.match(/^TimeoutStartSec=(\d+)min$/m);
+    assert.ok(t, 'the service sets TimeoutStartSec in minutes');
+    const margin = 10 * 60; // about 100 AWS CLI calls and the S3 upload
+    assert.ok(Number(t[1]) * 60 >= worst + margin, `TimeoutStartSec=${t[1]}min, worst case ${Math.ceil(worst / 60)} min + margin`);
+    // Every wait goes through the named values above, so this check stays true when they change.
+    assert.doesNotMatch(script, /\bsleep [0-9]/);
+    assert.doesNotMatch(script, /seq 1 [0-9]/);
   });
 });
