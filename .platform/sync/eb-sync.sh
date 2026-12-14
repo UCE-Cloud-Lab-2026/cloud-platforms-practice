@@ -117,6 +117,8 @@ for _ in $(seq 1 40); do
   sleep 3
 done
 aws elasticbeanstalk update-environment --environment-name "$EB_ENVIRONMENT" --version-label "$LABEL" > /dev/null
+# Give Elastic Beanstalk time to leave "Ready", so the check below cannot read the state before the update.
+sleep 20
 
 # 7. Verify: environment Ready on the new version, then /health and the commit in /api/info.
 verify() {
