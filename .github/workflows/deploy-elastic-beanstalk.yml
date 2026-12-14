@@ -1,0 +1,127 @@
+# Deploys the shared app (server mode) to AWS Elastic Beanstalk.
+# Owner: Julián (GPW-181). Only Elastic Beanstalk uses this file (docs/platform-isolation.md).
+#
+#   push to test -> GitHub environment "elastic-beanstalk-qa"         -> EB environment QA
+#   push to main -> GitHub environment "elastic-beanstalk-production" -> EB environment PROD
+#
+# Pull requests and other branches never deploy: there is no pull_request trigger, and each
+# GitHub environment only accepts its own branch, so its secrets are not available elsewhere.
+# The AWS credentials are the temporary credentials of the AWS Academy Learner Lab session.
+# The owner pastes them into the environment secrets when a session starts; they expire
+# with the session. They never go into the repository or the logs.
+
+name: Deploy to Elastic Beanstalk
+
+on:
+  push:
+    branches: [test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-elastic-beanstalk-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy (${{ github.ref_name }})
+    if: github.ref == 'refs/heads/test' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: ${{ github.ref_name == 'main' && 'elastic-beanstalk-production' || 'elastic-beanstalk-qa' }}
+      url: ${{ steps.check.outputs.url }}
+    env:
+      AWS_REGION: us-east-1
+      AWS_DEFAULT_REGION: us-east-1
+      EB_APPLICATION: ${{ vars.EB_APPLICATION }}
+      EB_ENVIRONMENT: ${{ vars.EB_ENVIRONMENT }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22 (the version of the Elastic Beanstalk platform)
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and test
+        run: |
+          npm ci
+          npm test
+
+      - name: Build (writes public/build-info.json with this commit and branch)
+        env:
+          APP_ENV: ${{ vars.APP_ENV }}
+          PLATFORM_NAME: AWS Elastic Beanstalk
+          GIT_BRANCH: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: npm run build
+
+      - name: Create the source bundle
+        id: bundle
+        run: |
+          label="${GITHUB_REF_NAME}-${GITHUB_SHA::7}-run${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          # Only what the server needs; Elastic Beanstalk runs "npm install" and then "npm start".
+          zip -qr bundle.zip package.json package-lock.json server.js src public
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "Version label: $label"
+
+      - name: Check the deployment settings
+        run: |
+          if [ -z "$EB_APPLICATION" ] || [ -z "$EB_ENVIRONMENT" ]; then
+            echo "Set the variables EB_APPLICATION and EB_ENVIRONMENT in the GitHub environment."; exit 1
+          fi
+
+      - name: Upload the version and deploy it
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          LABEL: ${{ steps.bundle.outputs.label }}
+        run: |
+          bucket=$(aws elasticbeanstalk create-storage-location --query S3Bucket --output text)
+          key="${EB_APPLICATION}/${LABEL}.zip"
+          aws s3 cp bundle.zip "s3://${bucket}/${key}" --only-show-errors
+          aws elasticbeanstalk create-application-version \
+            --application-name "$EB_APPLICATION" \
+            --version-label "$LABEL" \
+            --description "${GITHUB_REF_NAME} ${GITHUB_SHA}" \
+            --source-bundle "S3Bucket=${bucket},S3Key=${key}" \
+            --process --output text --query 'ApplicationVersion.VersionLabel'
+          for i in $(seq 1 30); do
+            status=$(aws elasticbeanstalk describe-application-versions \
+              --application-name "$EB_APPLICATION" --version-labels "$LABEL" \
+              --query 'ApplicationVersions[0].Status' --output text)
+            [ "$status" = "PROCESSED" ] && break
+            [ "$status" = "FAILED" ] && { echo "Elastic Beanstalk could not process the bundle"; exit 1; }
+            sleep 5
+          done
+          aws elasticbeanstalk update-environment \
+            --environment-name "$EB_ENVIRONMENT" --version-label "$LABEL" \
+            --output text --query 'Status'
+          aws elasticbeanstalk wait environment-updated --environment-names "$EB_ENVIRONMENT"
+
+      - name: Check the deployed version
+        id: check
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+          LABEL: ${{ steps.bundle.outputs.label }}
+        run: |
+          read -r running cname health <<< "$(aws elasticbeanstalk describe-environments \
+            --environment-names "$EB_ENVIRONMENT" \
+            --query 'Environments[0].[VersionLabel,CNAME,Health]' --output text)"
+          echo "Running version: $running, health: $health"
+          [ "$running" = "$LABEL" ] || { echo "The environment is not running $LABEL"; exit 1; }
+          url="http://${cname}"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          for i in $(seq 1 30); do curl -fs "$url/health" > /dev/null && break; sleep 5; done
+          curl -fs "$url/health" | grep -q '"status":"ok"'
+          info=$(curl -fs "$url/api/info")
+          echo "$info"
+          echo "$info" | grep -q "\"$GITHUB_SHA\"" || { echo "The page does not show commit $GITHUB_SHA"; exit 1; }
+          echo "Deployed $GITHUB_SHA to $EB_ENVIRONMENT: $url"
