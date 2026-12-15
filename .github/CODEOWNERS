@@ -4,12 +4,8 @@
 # rulesets do not demand a code owner approval.
 #
 # The last matching pattern wins. Every owner must have write access to the
-# repository (team cloud-team); a user without access makes the line invalid,
-# so a planned reviewer who has not joined the organization yet is listed
-# in a comment and added when they accept the invitation:
-#   Jhon  (@jhon-avila135): DigitalOcean and Railway (invitation pending)
-# A pattern with no owner has no automatic reviewer until then; the author
-# requests the review by hand (see CONTRIBUTING.md).
+# repository (team cloud-team); a user without access makes the line invalid.
+# All four members belong to cloud-team.
 
 # Default: any file not listed below.
 *                                   @Julian17G @stevenjm10
@@ -47,14 +43,14 @@
 /.platform/                         @jeyby99
 /.ebignore                          @jeyby99
 
-# DigitalOcean and Railway (Joel). Reviewer: Jhon (invitation pending; until then the author requests a review by hand).
-/docs/platforms/digitalocean.md
-/evidence/digitalocean/
-/.do/
-/docs/platforms/railway.md
-/evidence/railway/
-/railway.json
-/railway.toml
+# DigitalOcean and Railway (Joel), reviewed by Jhon.
+/docs/platforms/digitalocean.md     @jhon-avila135
+/evidence/digitalocean/             @jhon-avila135
+/.do/                               @jhon-avila135
+/docs/platforms/railway.md          @jhon-avila135
+/evidence/railway/                  @jhon-avila135
+/railway.json                       @jhon-avila135
+/railway.toml                       @jhon-avila135
 
 # WordPress (Joel), reviewed by Julián.
 /docs/platforms/wordpress.md        @Julian17G
