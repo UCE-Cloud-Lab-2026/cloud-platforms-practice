@@ -10,7 +10,7 @@
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A is theory taken from the official AWS documentation, read on 2026-12-13. Part B is the practical evidence. It is empty because nothing has been deployed yet. Every item in Part A marked *Planned* is a design decision, not a result. Sources are numbered and listed in [A12](#a12-references).
+**How to read this page.** Part A is theory taken from the official AWS documentation, read on 2026-12-13. Part B is the practical evidence of the deployment done on 2026-12-13; the update test (B4) is added when versions 1.0.0 and 1.0.1 are promoted. Every item in Part A marked *Planned* is a design decision, not a result. Sources are numbered and listed in [A12](#a12-references).
 
 ## Part A · Research (no repository needed)
 
@@ -111,7 +111,7 @@ For our app it works as static hosting behind a CDN.
   - The open question about `preview` below.
 - **Questions for the team or the instructor:**
   - Can the `preview` environment be stopped from building `dev` and `feature/*`? The documentation read does not say. *Check in the console (Settings > Environments) before connecting the repository.*
-  - Which variables does Amplify set at build time for the branch and the commit? The current variables page lists only backend variables (`AMPLIFY_APP_URL` and others), not `AWS_BRANCH` or `AWS_COMMIT_ID` [7]: *Not verified*.
+  - Which variables does Amplify set at build time for the branch and the commit? The current variables page lists only backend variables (`AMPLIFY_APP_URL` and others), not `AWS_BRANCH` or `AWS_COMMIT_ID` [7]. **Answered in B3:** the Amplify Hosting console used in the lab sets `AWS_APP_ID`, `AWS_BRANCH` and `AWS_COMMIT_ID` at build time; the deployed page showed the platform, the branch and the commit from them.
 
 ### A8. Operations
 - **Scaling:**
@@ -166,9 +166,10 @@ These are the uses AWS describes [1][2][3]:
   | `production` | `main` | `production` | `main` | `AWS Amplify` |
 
   - `PLATFORM_NAME` and `GIT_BRANCH` are set by hand because the variables `AWS_APP_ID` and `AWS_BRANCH`, which the app looks for, are not in the current Amplify documentation.
+  - **Result (B3):** not needed. Amplify sets `AWS_APP_ID`, `AWS_BRANCH` and `AWS_COMMIT_ID`, so only `APP_ENV` is set per branch.
 - **Region:** `us-east-1`, in an AWS account used only for this practice's resources.
 - **Verification:** the page shows the version, environment, branch and commit from `build-info.json`.
-  - The commit comes from `git rev-parse HEAD` if the build has the Git history (*Not verified*).
+  - The commit comes from `git rev-parse HEAD` if the build has the Git history. **Result (B3):** it comes from `AWS_COMMIT_ID`; a build started by hand needs `--commit-id` (B2, step 5).
   - It is checked against the **Commit** field of the Amplify deployment [13] and against `git log` on GitHub.
 - **Automatic update test:** merge a change into `test`, confirm that a QA deployment starts on its own and that PROD does not change, then promote to `main`.
 
@@ -196,7 +197,7 @@ All read on 2026-12-13.
 
 ## Part B · Implementation (needs the shared app)
 
-> Done on 2026-12-13 in the AWS Academy Learner Lab (course 201435, account `116743572590`, Region `us-east-1`). The automatic update test is still pending (B4).
+> Done on 2026-12-13 in the AWS Academy Learner Lab (course 201435, Region `us-east-1`; the account ID is left out of this page and of the screenshots). The automatic update test is still pending (B4).
 
 ### B0. What changed from the plan in A11
 - **Account.** There is no account of our own; the app runs in the Learner Lab. The lab README does not list Amplify, but the session role is allowed to create Amplify apps and branches (checked with `aws iam simulate-principal-policy`, then confirmed by creating the app).
@@ -267,8 +268,10 @@ Files in `evidence/amplify/`:
 | `prod-home-20261213.jpg` | PROD page: `PROD · production`, branch `main`, same commit |
 | `qa-build-info-20261213.json`, `prod-build-info-20261213.json` | `build-info.json` served by each branch |
 | `console-branches-20261213.png` | Both branches with a successful deployment |
+| `qa-home-address-bar-20261215.png` | QA page in a browser window with the address bar: `https://test.dtxz8fuo44vmc.amplifyapp.com`, AWS Amplify, `QA · qa`, branch `test`, `v0.1.0`, commit `5f9e0cf` |
+| `prod-home-address-bar-20261215.png` | PROD page with the address bar: `https://main.dtxz8fuo44vmc.amplifyapp.com`, `PROD · production`, branch `main`, same commit |
 
-The browser tool does not capture the address bar; the URLs are in B1.
+The 2026-12-13 page captures were taken without the address bar; the 2026-12-15 captures show it (clean browser profile, no personal data).
 
 ### B6. Cost and clean-up
 - **Prices** (Amplify Hosting, pay per use [17], read on 2026-12-13): build USD 0.01 per minute (standard instance), storage USD 0.023 per GB-month, data transfer out USD 0.15 per GB. The free allowances on that page may not apply to a lab account, so they are not counted.
