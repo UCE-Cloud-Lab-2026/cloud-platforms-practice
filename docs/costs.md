@@ -14,7 +14,7 @@ Rules:
 | Railway | | | | | | |
 | Vercel | | | | | | |
 | Netlify | | | | | | |
-| Heroku | | | | | | |
+| Heroku | None yet; planned: Basic, one dyno per environment | Required; none entered yet | USD 0 (nothing created) | USD 14 (2 × USD 7); USD 5 with Eco, which sleeps | Yes, until both apps are deleted or scaled to zero | [Pricing](https://www.heroku.com/pricing/), [Usage and billing](https://devcenter.heroku.com/articles/usage-and-billing), 2026-12-15 |
 | Supabase | | | | | | |
 | WordPress | | | | | | |
 | **Total** | | | | | | |
