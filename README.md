@@ -98,11 +98,11 @@ cloud-platforms-practice/
 
 Other responsibilities: Julián, branch and environment strategy; Steven, review of the shared app and the visual material; Jhon, comparison table, costs and the final delivery package.
 
-The work is tracked in the issues and in the GitHub Project *Cloud Platforms Research and Deployment* of this organization.
+The work is planned in Jira under the epic [GPW-177](https://proyectosuce.atlassian.net/browse/GPW-177) (owners, estimates, due dates and time logging) and tracked technically in the [issues](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/issues) and the GitHub Project [Cloud Platforms Research and Deployment](https://github.com/orgs/UCE-Cloud-Lab-2026/projects/1). Each issue links to its Jira tickets; they are the same work, counted once.
 
 ## How to contribute
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first change. In short: branch from `dev`, change only the files of your platform, open a pull request to `dev`, and ask a teammate to review it.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first change. In short: branch from `dev` as `feature/GPW-<number>-<description>`, change only the files of your platform, open a pull request to `dev`, and let your cross-reviewer review it. Log time only in Jira.
 
 ## Security rules
 

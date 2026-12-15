@@ -4,6 +4,14 @@ title: "[CB-xx] "
 labels: ["task"]
 body:
   - type: input
+    id: jira
+    attributes:
+      label: Jira task
+      description: Key of the Jira task under the epic GPW-177 (Jira is the official plan and the only place to log time).
+      placeholder: "GPW-186"
+    validations:
+      required: true
+  - type: input
     id: owner
     attributes:
       label: Owner
