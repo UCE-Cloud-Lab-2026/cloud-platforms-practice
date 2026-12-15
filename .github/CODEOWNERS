@@ -5,10 +5,9 @@
 #
 # The last matching pattern wins. Every owner must have write access to the
 # repository (team cloud-team); a user without access makes the line invalid,
-# so the planned reviewers who have not joined the organization yet are listed
-# in comments and added when they accept the invitation:
-#   Joel  (@jeyby99):       AWS Amplify, AWS Elastic Beanstalk, branch and environment strategy
-#   Jhon  (@jhon-avila135): DigitalOcean and Railway
+# so a planned reviewer who has not joined the organization yet is listed
+# in a comment and added when they accept the invitation:
+#   Jhon  (@jhon-avila135): DigitalOcean and Railway (invitation pending)
 # A pattern with no owner has no automatic reviewer until then; the author
 # requests the review by hand (see CONTRIBUTING.md).
 
@@ -24,31 +23,31 @@
 /package.json                       @stevenjm10
 /package-lock.json                  @stevenjm10
 
-# General documentation written by Julián, reviewed by Steven (Joel too once he joins).
-/README.md                          @stevenjm10
-/CONTRIBUTING.md                    @stevenjm10
-/docs/how-it-works.md               @stevenjm10
+# General documentation written by Julián, reviewed by Steven and Joel.
+/README.md                          @stevenjm10 @jeyby99
+/CONTRIBUTING.md                    @stevenjm10 @jeyby99
+/docs/how-it-works.md               @stevenjm10 @jeyby99
 /.github/CODEOWNERS                 @stevenjm10
 /.github/pull_request_template.md   @stevenjm10
 /.github/ISSUE_TEMPLATE/            @stevenjm10
 
-# Branch and environment strategy and CI (Julián). Reviewer: Joel (pending invitation).
-/docs/workflow.md
-/docs/environments.md
-/docs/platform-isolation.md
-/.github/workflows/
+# Branch and environment strategy and CI (Julián), reviewed by Joel.
+/docs/workflow.md                   @jeyby99
+/docs/environments.md               @jeyby99
+/docs/platform-isolation.md         @jeyby99
+/.github/workflows/                 @jeyby99
 
-# AWS Amplify Hosting and AWS Elastic Beanstalk (Julián). Reviewer: Joel (pending invitation).
-/docs/platforms/amplify.md
-/evidence/amplify/
-/amplify.yml
-/docs/platforms/elastic-beanstalk.md
-/evidence/elastic-beanstalk/
-/.ebextensions/
-/.platform/
-/.ebignore
+# AWS Amplify Hosting and AWS Elastic Beanstalk (Julián), reviewed by Joel.
+/docs/platforms/amplify.md          @jeyby99
+/evidence/amplify/                  @jeyby99
+/amplify.yml                        @jeyby99
+/docs/platforms/elastic-beanstalk.md  @jeyby99
+/evidence/elastic-beanstalk/        @jeyby99
+/.ebextensions/                     @jeyby99
+/.platform/                         @jeyby99
+/.ebignore                          @jeyby99
 
-# DigitalOcean and Railway (Joel). Reviewer: Jhon (pending invitation).
+# DigitalOcean and Railway (Joel). Reviewer: Jhon (invitation pending; until then the author requests a review by hand).
 /docs/platforms/digitalocean.md
 /evidence/digitalocean/
 /.do/
