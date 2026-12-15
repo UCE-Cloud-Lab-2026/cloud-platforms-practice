@@ -5,7 +5,7 @@
 | Owner | Joel |
 | Cross-reviewer | Jhon |
 | Research date | 2026-12-14 |
-| Status | Research done, implementation pending |
+| Status | QA and PROD deployed on 2026-12-15; update test (1.0.1) pending the promotions |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -38,7 +38,8 @@
 - **GitHub permissions it asks for:**
   - Autodeploy needs "at least one project member" with "a connected GitHub account with contributor access to the repository", and the Railway GitHub App must have access to the repository [6].
   - Today Joel has only read access, so he needs write access first (accepting the organization invitation).
-  - Whether installing the Railway GitHub App on an organization needs an organization owner: *Not verified*.
+  - Installing the Railway GitHub App on the organization, or changing its repository access, needs an organization owner. Checked on 2026-12-15: GitHub answered "This action must be performed by an organization owner" to a member. Julián installed it with access to this repository only.
+  - Even with the app installed, Railway listed no repository until Joel had write access (team `cloud-team`). Read access to a public repository is not enough.
 - **Restrictions on private repositories or team members:** none found. This repository is public.
 
 ### A4. How a deployment works
@@ -48,7 +49,7 @@
   - Whether it installs with `npm ci` when `package-lock.json` exists: *Not verified*.
 - **Run:**
   - The start command is "the `start` script in `package.json`", then the `main` field, then an `index.js` file [5]. Ours is `npm start`, so no `Procfile` is needed.
-  - The app listens on `PORT`; that Railway sets `PORT` is *Not verified* on the pages read today, and is checked in the deploy log.
+  - The app listens on `PORT`. Checked on 2026-12-15: Railway suggested port 8080 for the domain and the app answered on it, so Railway sets `PORT=8080` (`server.js` would otherwise use 3000).
 - **Configuration file:** none needed. Build and start commands can be overridden in the service settings [4]. `railway.json` or `railway.toml` is optional [7], and the [platform isolation rules](../platform-isolation.md) prefer the service settings.
 
 ### A5. Environments
@@ -93,28 +94,55 @@ All read on 2026-12-14.
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| QA | `test` | https://cloud-platforms-practice-qa.up.railway.app | Yes, automatic certificate; `http://` answers `301` to `https://` | On push to `test`, after CI passes |
+| PROD | `main` | https://cloud-platforms-practice-production.up.railway.app | Yes, automatic certificate; `http://` answers `301` to `https://` | On push to `main`, after CI passes |
+
+Checked on 2026-12-15 with `curl`: `/health` answers `{"status":"ok"}` on both, and `/api/info` shows platform `Railway`, environment `qa` / `production`, branch `test` / `main`, version `0.1.0` and commit `5f9e0cf` (the head of `test` and `main` that day). The page shows the server status as Running.
 
 ### B2. Steps followed
-1.
-2.
+1. The organization owner installed the Railway GitHub App on `UCE-Cloud-Lab-2026` with access to this repository only, and added Joel to `cloud-team` (write access).
+2. Railway → New → GitHub → `UCE-Cloud-Lab-2026/cloud-platforms-practice`. Railway created a project with one service in the `production` environment and built the default branch (`dev`).
+3. `production` environment, service settings → Source: branch `main`, auto deploy on, **Wait for CI** on. Variables: `APP_ENV=production`. Deploy.
+4. Networking → Generate Domain on port 8080.
+5. New environment `qa`, duplicated from `production`. In `qa`: branch `test`, Wait for CI on, `APP_ENV=qa`, its own domain on port 8080. Deploy.
+6. No configuration file was added: Railpack detected Node.js and npm (`package-lock.json`) and ran the `start` script.
+
+Build and run, from the build log: Railpack 0.46.1, Node.js v22.23.5 (from `engines.node`), npm, start command `npm start`.
+
+Do not use **Serve as a Website**: it turns the service into an edge-served site and cannot be undone. Do not add the suggested variable `PLATFORM_NAME=Local`: it would override the detected platform.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
 | `APP_ENV` | `qa` | `production` | No |
 | `PLATFORM_NAME` | Not needed (detected) | Not needed (detected) | No |
+| `PORT` | Set by Railway (8080) | Set by Railway (8080) | No |
+| `RAILWAY_ENVIRONMENT_NAME`, `RAILWAY_GIT_BRANCH`, `RAILWAY_GIT_COMMIT_SHA` | Set by Railway | Set by Railway | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+Pending: `test` and `main` are still on `0.1.0`. After each promotion, record the time of the merge, the time the new version appears in QA and in PROD, and the evidence file names.
+
+| Step | Merge time | Version visible in QA | Version visible in PROD |
+|---|---|---|---|
+| `1.0.0` promoted | | | |
+| `1.0.1` promoted to `test` | | | still `1.0.0` (expected) |
+| `1.0.1` promoted to `main` | | | |
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+Files in [`evidence/railway/`](../../evidence/railway/), taken on 2026-12-15:
+
+| # | Evidence | QA | PROD |
+|---|---|---|---|
+| 1 | Page at its public URL | `qa-home-20261215.png` | `prod-home-20261215.png` |
+| 2 | Branch settings | `qa-branch-settings-20261215.png` | `prod-branch-settings-20261215.png` |
+| 3 | Build log | `qa-build-log-20261215.png` | `prod-build-log-20261215.png` |
+| 4 | Update test `1.0.1` | Pending | Pending |
+| 5 | `/api/info` | `qa-api-info-20261215.png` | `prod-api-info-20261215.png` |
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- Cost during the practice: USD 0. Both environments run on Joel's Trial plan (USD 5 one-time credit, 30 days, no card) [1][3].
+- Monthly cost if both stayed on: *Not verified* (read it in Usage after one day of running).
+- After the evaluation: project settings → Danger → Delete project. This removes both environments and their domains. Record the date in `docs/costs.md`.
 
 ### B7. Cross-review
 Reviewer, date and comments.

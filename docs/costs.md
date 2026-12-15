@@ -11,7 +11,7 @@ Rules:
 | AWS Amplify Hosting | | | | | | |
 | AWS Elastic Beanstalk | | | | | | |
 | DigitalOcean App Platform | | | | | | |
-| Railway | | | | | | |
+| Railway | Trial (USD 5 credit, 30 days) | No | USD 0 | Not verified | Yes, until the project is deleted (or the trial ends) | [Pricing](https://railway.com/pricing), [Free trial](https://docs.railway.com/reference/pricing/free-trial), 2026-12-14 |
 | Vercel | | | | | | |
 | Netlify | | | | | | |
 | Heroku | | | | | | |

@@ -25,7 +25,7 @@ Fill in one row per platform when its implementation is done.
 | AWS Amplify Hosting | Julián | | | | | |
 | AWS Elastic Beanstalk | Julián | | | | | |
 | DigitalOcean App Platform | Joel | | | | | |
-| Railway | Joel | | | | | |
+| Railway | Joel | One project, two environments (`qa`, `production`), each tracking its branch | https://cloud-platforms-practice-qa.up.railway.app | https://cloud-platforms-practice-production.up.railway.app | Yes, on push after CI passes (Wait for CI) | `PLATFORM_NAME` not needed; Railpack, `npm start`, port 8080 |
 | Vercel | Steven | | | | | |
 | Netlify | Steven | | | | | |
 | Heroku | Jhon | | | | | |
