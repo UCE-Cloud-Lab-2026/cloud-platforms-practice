@@ -67,4 +67,4 @@ Do not add these without agreeing it in the team channel and through a shared pu
 
 ## Review rule
 
-A pull request that touches files of another owner, or a shared file, must be reviewed by that owner. After the members join the organization, a `CODEOWNERS` file will request these reviews automatically.
+A pull request that touches files of another owner, or a shared file, must be reviewed by that owner. [`.github/CODEOWNERS`](../.github/CODEOWNERS) requests the cross-reviewer of each path automatically; reviewers who have not joined the organization yet are listed there in comments and are requested by hand until they join.
