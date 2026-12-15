@@ -23,7 +23,7 @@ Fill in one row per platform when its implementation is done.
 | Platform | Owner | How QA and PROD are separated | QA URL | PROD URL | Auto-deploy | Notes |
 |---|---|---|---|---|---|---|
 | AWS Amplify Hosting | Julián | | | | | |
-| AWS Elastic Beanstalk | Julián | | | | | |
+| AWS Elastic Beanstalk | Julián | Two environments of one application (`cloud-practice-qa` follows `test`, `cloud-practice-prod` follows `main`), each with its own `APP_ENV` and `SYNC_BRANCH` | http://cloud-practice-qa-2590.us-east-1.elasticbeanstalk.com | http://cloud-practice-prod-2590.us-east-1.elasticbeanstalk.com | Yes, once the sync is bootstrapped: each instance polls its branch every 2 minutes ([sync](platforms/elastic-beanstalk-sync.md)) | HTTP only (known deviation, [B1](platforms/elastic-beanstalk.md#b1-result)); single instance; answers only while the Learner Lab session runs |
 | DigitalOcean App Platform | Joel | | | | | |
 | Railway | Joel | | | | | |
 | Vercel | Steven | | | | | |

@@ -12,7 +12,7 @@
 
 **How to read this page.**
 - Part A is theory taken from the official AWS documentation and pricing pages, read on 2026-12-13.
-- Part B holds the practical evidence. It is empty because nothing has been deployed yet.
+- Part B holds the practical evidence: the first deployment done on 2026-12-13 and the automatic sync. The update test (B4) is added when versions 1.0.0 and 1.0.1 are promoted.
 - In Part A, items marked *Planned* are design decisions, not results.
 - Sources are numbered and listed in [A13](#a13-references).
 
@@ -156,7 +156,7 @@
   - background processing with the worker tier.
 
 ### A11. Automatic delivery from GitHub: options compared
-The environments run in an **AWS Academy Learner Lab** account (course 201435, account `116743572590`), not in an account of our own. The lab decides which options are possible. Checked on 2026-12-13 in the lab with `aws iam simulate-principal-policy` on the session role `voclabs`, plus the lab README:
+The environments run in an **AWS Academy Learner Lab** account (course 201435; the account ID is left out of this page and of the screenshots), not in an account of our own. The lab decides which options are possible. Checked on 2026-12-13 in the lab with `aws iam simulate-principal-policy` on the session role `voclabs`, plus the lab README:
 
 | Action | Result in the lab |
 |---|---|
@@ -172,11 +172,11 @@ The environments run in an **AWS Academy Learner Lab** account (course 201435, a
 | 2. CodePipeline with a GitHub connection | **No**: CodeConnections and CodeBuild are denied | None stored | Yes | Not possible |
 | 3. GitHub Actions with the lab's temporary keys as environment secrets | Technically yes; keys expire with every 4-hour session | Lab keys stored in GitHub | Yes, while the keys are valid | **Not authorized**: no AWS Academy rule found that allows storing lab credentials in a third-party service |
 | 4. Self-hosted GitHub Actions runner on a lab EC2 instance | Yes | Instance profile, nothing stored | Yes | **Not authorized**: GitHub advises against self-hosted runners on public repositories |
-| 5. Local sync on the owner's computer (poll `test` and `main`, deploy with AWS CLI) | Yes | Lab keys only in the owner's `~/.aws/credentials` | Yes, while the computer is on and the session is active | Candidate |
-| 6. In-environment sync (a timer on each instance polls its branch and deploys through `LabInstanceProfile`) | Yes (*Not verified* yet) | Instance profile, nothing stored | Yes, while the session is active | Candidate |
+| 5. Local sync on the owner's computer (poll `test` and `main`, deploy with AWS CLI) | Yes | Lab keys only in the owner's `~/.aws/credentials` | Yes, while the computer is on and the session is active | Not chosen: it depends on one person's computer being on, and it keeps lab keys on that computer |
+| 6. In-environment sync (a timer on each instance polls its branch and deploys through `LabInstanceProfile`) | Yes: first version run against QA from CloudShell on 2026-12-13; on the instances after the promotion | Instance profile, nothing stored | Yes, while the session is active | **Chosen** ([elastic-beanstalk-sync.md](elastic-beanstalk-sync.md), PR #19) |
 | 7. Manual deployment (CloudShell script or `eb deploy`) | Yes | Lab session | **No** | Used only for the first test |
 
-The comparison of the candidates and the final choice are in Part B once they are tested.
+**Decision: option 6.** It is the only option that deploys automatically without storing lab credentials anywhere and without depending on a person's computer. Its limits (up to 2 minutes of delay, and it runs only while the lab session runs) are recorded in the sync document.
 
 ### A12. How it applies to our Hello World app (first version done, see Part B)
 - **Mode.** Express mode: `npm start` runs `server.js`. It serves the page and `/health`, and `/api/info` reports the runtime details. This is the server counterpart of the static deployment on Amplify.
@@ -234,10 +234,12 @@ All read on 2026-12-13.
 | QA | `test` | http://cloud-practice-qa-2590.us-east-1.elasticbeanstalk.com | No (single instance, no certificate) | Not yet |
 | PROD | `main` | http://cloud-practice-prod-2590.us-east-1.elasticbeanstalk.com | No (single instance, no certificate) | Not yet |
 
-Both environments answer only while a Learner Lab session is running: the lab stops the EC2 instances when the session ends.
+Both environments answer only while a Learner Lab session is running: the lab stops the EC2 instances when the session ends. **For the rehearsal and the evaluation,** Julián starts the lab session at least 10 minutes before, so both instances are up and `Green` when the URLs are opened.
+
+**Known deviation: no HTTPS.** The acceptance criterion asks for HTTPS on both URLs; these environments serve HTTP only. Reason: each environment is a single instance with no load balancer, chosen to keep the cost low (a load balancer costs about USD 16 per month per environment), and HTTPS on a single instance needs a certificate and a domain of our own, which this practice does not have. Putting a CloudFront distribution in front of each environment would add HTTPS on a `cloudfront.net` address, but it adds infrastructure and it was not checked whether the lab allows it, so it is not done. The presentation states this deviation and its reason; the HTTPS requirement is met by the other platforms.
 
 ### B2. Steps followed
-1. **Account checked.** AWS Academy Learner Lab, course 201435, AWS account `116743572590`, session role `voclabs`, Region `us-east-1`. This account holds nothing of Subastas en Vivo (that project uses another account).
+1. **Account checked.** AWS Academy Learner Lab, course 201435, session role `voclabs`, Region `us-east-1`. This account holds nothing of Subastas en Vivo (that project uses another account).
 2. **Permissions checked** with `aws iam simulate-principal-policy` (see A11). `LabRole` may create application versions, update environments and write to S3.
 3. **Deploy script.** In AWS CloudShell (it uses the lab session, so no keys are copied anywhere), a script:
    1. clones the public repository at the branch to deploy;
@@ -270,6 +272,12 @@ Set as environment properties of each environment, not in the repository. `GIT_B
 ### B4. Update test (1.0.0 → 1.0.1)
 What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
 
+Steps, with the time of each one recorded when it is done:
+1. **Bootstrap of the sync (once per environment).** After the promotion that brings `.platform/` (version 1.0.0) to `test`, deploy that commit to `cloud-practice-qa` once by hand from AWS CloudShell, with the lab session running (see [Bootstrap](elastic-beanstalk-sync.md#bootstrap)). The `postdeploy` hook installs the timer; `eb-hooks.log` (Request logs) shows `ebsync: installed for branch test`. The same after the promotion to `main`, for `cloud-practice-prod`.
+2. **1.0.1 to QA.** Record the time the promotion to `test` is merged and the time `/api/info` on QA shows `1.0.1` and the new commit (expected: up to 2 minutes of polling plus about 1 minute of deployment). PROD must still show `1.0.0`.
+3. **1.0.1 to PROD.** The same after the promotion to `main`, about 10 minutes later.
+4. Evidence: QA and PROD pages with the address bar before and after, and the Elastic Beanstalk events of each deployment.
+
 ### B5. Evidence
 Files in `evidence/elastic-beanstalk/`:
 
@@ -281,7 +289,7 @@ Files in `evidence/elastic-beanstalk/`:
 | `console-environments-20261213.png` | Both environments `Green` in the console |
 | `lab-usage-20261213.png` | Learner Lab panel: "Used $0 of $50" after creating both platforms |
 
-The screenshots were taken through the browser tool, which does not capture the address bar; the URL of each one is in B1.
+The 2026-12-13 page captures were taken without the address bar; the URL of each one is in B1. They are retaken with the address bar the next time the lab session runs (both URLs need it), together with the update test.
 
 ### B6. Cost and clean-up
 - **Budget.** Lab budget USD 50; this practice may use at most USD 5. The lab panel showed "Used $0 of $50" right after the deployment (the panel updates with a delay).

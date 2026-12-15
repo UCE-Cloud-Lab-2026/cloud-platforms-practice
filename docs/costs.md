@@ -9,7 +9,7 @@ Rules:
 | Platform | Plan used | Card on file? | Practice cost | Monthly cost QA + PROD | Keeps charging until deleted? | Source (link, date) |
 |---|---|---|---|---|---|---|
 | AWS Amplify Hosting | | | | | | |
-| AWS Elastic Beanstalk | | | | | | |
+| AWS Elastic Beanstalk | No charge for the service; pay for the resources it creates (AWS Academy Learner Lab) | No (lab credits) | About USD 1.20 until 2026-12-16 (estimate; the lab panel showed USD 0 used on 2026-12-13) | About USD 24 with the session always on (2 × `t3.micro`, 2 public IPv4, 16 GB gp3); about USD 9 with the session stopped (IPv4 and disks keep billing) | **Yes**: the public IPv4 addresses and the disks bill even with the session stopped, until the environments are terminated | [EC2 On-Demand](https://aws.amazon.com/ec2/pricing/on-demand/), [VPC public IPv4](https://aws.amazon.com/vpc/pricing/), [EBS](https://aws.amazon.com/ebs/pricing/), 2026-12-13 |
 | DigitalOcean App Platform | | | | | | |
 | Railway | | | | | | |
 | Vercel | | | | | | |
