@@ -10,7 +10,7 @@ Rules:
 |---|---|---|---|---|---|---|
 | AWS Amplify Hosting | | | | | | |
 | AWS Elastic Beanstalk | | | | | | |
-| DigitalOcean App Platform | | | | | | |
+| DigitalOcean App Platform | Shared container USD 5.00/month, 1 per app | Yes (Joel's own account) | About USD 0.33 per day; may be covered by the USD 5 sign-up credit (not verified) | USD 10.00 | Yes, until each app is destroyed | [pricing](https://docs.digitalocean.com/products/app-platform/details/pricing/), 2026-12-14 |
 | Railway | | | | | | |
 | Vercel | | | | | | |
 | Netlify | | | | | | |

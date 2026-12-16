@@ -24,7 +24,7 @@ Fill in one row per platform when its implementation is done.
 |---|---|---|---|---|---|---|
 | AWS Amplify Hosting | Julián | | | | | |
 | AWS Elastic Beanstalk | Julián | | | | | |
-| DigitalOcean App Platform | Joel | | | | | |
+| DigitalOcean App Platform | Joel | Two apps (`cloud-practice-qa`, `cloud-practice-prod`), each tracking its own branch | https://cloud-practice-qa-uaj32.ondigitalocean.app | https://cloud-practice-prod-q2s6h.ondigitalocean.app | On push to `test` / `main` | Health check on `/health`; details in [digitalocean.md](platforms/digitalocean.md) |
 | Railway | Joel | | | | | |
 | Vercel | Steven | | | | | |
 | Netlify | Steven | | | | | |

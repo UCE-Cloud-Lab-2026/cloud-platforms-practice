@@ -5,12 +5,13 @@
 | Owner | Joel |
 | Cross-reviewer | Jhon |
 | Research date | 2026-12-14 |
-| Status | Research done, implementation pending |
+| Implementation date | 2026-12-16 |
+| Status | Deployed to QA and PROD; update test pending |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official DigitalOcean documentation, read on 2026-12-14. Part B will hold the evidence once the app is deployed. Sources are numbered and listed in [A8](#a8-references).
+**How to read this page.** Part A comes from the official DigitalOcean documentation, read on 2026-12-14. Part B records the deployment of 2026-12-16 and its evidence. Sources are numbered and listed in [A8](#a8-references).
 
 ## Part A · Research (no repository needed)
 
@@ -45,7 +46,7 @@
 - **Build:**
   - The Node.js buildpack runs `npm ci` to install the dependencies, and setting `USE_NPM_INSTALL=true` switches it to `npm install` [4].
   - "By default, the `build` script in `package.json` is used to build the application" [4]. In our app it is `npm run build`, which writes the build information.
-  - The Node.js version comes from `engines.node` in `package.json`; without it the default is Node.js 22.x [4]. Ours is `>=22`.
+  - The Node.js version comes from `engines.node` in `package.json`; without it the default is Node.js 22.x [4]. Ours is `>=22`, an open range, so the build installed the newest version, Node.js 26.13.1 (see [B2](#b2-steps-followed)).
 - **Run:**
   - "If no run command is specified, the default run command for your app's language is used, such as `npm start` for a Node.js app" [3]. That is the shared start command, so no `Procfile` is needed.
   - "Your application must listen on the port specified by the `PORT` environment variable" [4]. `server.js` already does.
@@ -59,7 +60,7 @@
 - **Variables:**
   - The app cannot detect DigitalOcean by itself (see `src/build-info.js`), so each app sets `PLATFORM_NAME=DigitalOcean App Platform`.
   - App Platform does not set a commit variable of its own, but the bindable variable `${_self.COMMIT_HASH}` is the "`git` commit hash used for this build" [6]. Setting `COMMIT_SHA=${_self.COMMIT_HASH}` shows the commit on the page.
-  - A branch variable: *Not verified*. The page gets the environment from `APP_ENV`, so none is needed.
+  - A branch variable: none found. The page gets the environment from `APP_ENV`; to show the branch too, each app sets `GIT_BRANCH` (see [B3](#b3-environment-variables)).
 
 ### A6. HTTPS and domains
 - "After a successful deployment, App Platform assigns a starter domain on `ondigitalocean.app`" [7].
@@ -73,8 +74,8 @@
   - the GitHub role (Owner or Maintainer) on the organization repository;
   - the payment method, since the cost needs the team's approval first.
 - **Questions for the team or the instructor:**
-  - Does Julián (organization owner) give Joel the Maintainer role, or connect the repository himself?
-  - Is USD 0.33 per day (both apps) approved? The apps are deleted right after the evaluation.
+  - Does Julián (organization owner) give Joel the Maintainer role, or connect the repository himself? *Answered:* Julián installed the GitHub App and gave Joel the Maintainer role.
+  - Is USD 0.33 per day (both apps) approved? The apps are deleted right after the evaluation. *Answered:* Joel approved it and pays with his own account.
 
 ### A8. References
 All read on 2026-12-14.
@@ -91,31 +92,67 @@ All read on 2026-12-14.
 ## Part B · Implementation (needs the shared app)
 
 ### B1. Result
-| Environment | Branch | URL | HTTPS | Auto-deploy |
-|---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| Environment | App | Branch | URL | HTTPS | Auto-deploy |
+|---|---|---|---|---|---|
+| QA | `cloud-practice-qa` | `test` | https://cloud-practice-qa-uaj32.ondigitalocean.app | Yes, automatic certificate; `http://` answers `301` to `https://` | On push to `test` |
+| PROD | `cloud-practice-prod` | `main` | https://cloud-practice-prod-q2s6h.ondigitalocean.app | Yes, automatic certificate; `http://` answers `301` to `https://` | On push to `main` |
+
+Checked on 2026-12-16 with `curl`:
+- `/health` answers `{"status":"ok"}` on both apps.
+- `/build-info.json` shows platform `DigitalOcean App Platform`, environment `qa` / `production`, branch `test` / `main`, version `0.1.0` and commit `5f9e0cf` (the head of `test` and `main` that day).
 
 ### B2. Steps followed
-1.
-2.
+1. The organization owner installed the DigitalOcean GitHub App on `UCE-Cloud-Lab-2026` and gave Joel the Maintainer role on the repository, which App Platform needs to connect it.
+2. Create → App Platform → GitHub → `UCE-Cloud-Lab-2026/cloud-platforms-practice`, branch `main`, **Autodeploy** on.
+3. Resource type **Web Service**. The Node.js buildpack was detected without any configuration file. Run command `npm start`, public HTTP port 8080.
+4. Size: Shared CPU, USD 5.00 per month (512 MB RAM, 1 shared vCPU, 1 container). The default was 2 containers of 1 GB (USD 24 per month), so it was changed before creating the app.
+5. Environment variables of the component (see [B3](#b3-environment-variables)), region ATL1, name `cloud-practice-prod` → Create App.
+6. The same steps for QA: branch `test`, `APP_ENV=qa`, name `cloud-practice-qa`.
+7. After creating each app: Settings → component → **Health Checks** → readiness check of type HTTP on `/health`, every 10 seconds. The create screen does not offer this setting.
+8. `GIT_BRANCH` was added later, because App Platform has no branch variable and the page showed `branch: unknown`. Saving the variables redeploys the app; it took about 40 seconds.
+
+Build and run, from the QA build log of 2026-12-16:
+- Buildpacks detected: `digitalocean/nodejs-appdetect v0.1.2` and `heroku/nodejs v0.380.5`.
+- `engines.node` is `>=22`, so the buildpack installed **Node.js 26.13.1** and npm 11.20.0. It warns that the range is wide and recommends a major range such as `26.x`.
+- It installed the dependencies and ran the `build` script: `build-info.json written: DigitalOcean App Platform / qa / v0.1.0 / 5f9e0cf`.
+- The first build took 1 min 14 s (11 s billable). The image is stored in the DigitalOcean Container Registry (DOCR) of the app.
 
 ### B3. Environment variables
+All are set on the web service component, with the scope "Run and build time".
+
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
 | `APP_ENV` | `qa` | `production` | No |
 | `PLATFORM_NAME` | `DigitalOcean App Platform` | `DigitalOcean App Platform` | No |
 | `COMMIT_SHA` | `${_self.COMMIT_HASH}` | `${_self.COMMIT_HASH}` | No |
+| `GIT_BRANCH` | `test` | `main` | No |
+| `PORT` | Set by App Platform (8080) | Set by App Platform (8080) | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+Pending: `test` and `main` are still on `0.1.0`. After each promotion, record the time of the merge, the time the new version appears in QA and in PROD, and the evidence file names.
+
+| Step | Merge time | Version visible in QA | Version visible in PROD |
+|---|---|---|---|
+| `1.0.0` promoted | | | |
+| `1.0.1` promoted to `test` | | | still `1.0.0` (expected) |
+| `1.0.1` promoted to `main` | | | |
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+Files in [`evidence/digitalocean/`](../../evidence/digitalocean/), taken on 2026-12-16:
+
+| # | Evidence | QA | PROD |
+|---|---|---|---|
+| 1 | Page at its public URL | Pending (`qa-home-20261216.png`) | Pending (`prod-home-20261216.png`) |
+| 2 | Branch settings (Source: branch, Autodeploy) | `qa-branch-settings-20261216.png` | `prod-branch-settings-20261216.png` |
+| 3 | Build log | `qa-build-log-20261216.png` | `prod-build-log-20261216.png` |
+| 4 | Update test `1.0.1` | Pending | Pending |
+| 5 | `/build-info.json` | Pending (`qa-build-info-20261216.png`) | Pending (`prod-build-info-20261216.png`) |
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- Price: USD 5.00 per month per app, billed by the second [1]. Both apps cost about USD 0.33 per day.
+- Practice cost: the account has a USD 5 sign-up credit (expires 2027-03-15). Whether App Platform usage is taken from that credit is *Not verified*: usage appears on the billing page one day later.
+- Both apps keep charging until they are destroyed.
+- After the evaluation: each app → Settings → **Destroy**. **Archive** also stops billing and keeps the configuration. Record the date in [`docs/costs.md`](../costs.md).
 
 ### B7. Cross-review
 Reviewer, date and comments.
