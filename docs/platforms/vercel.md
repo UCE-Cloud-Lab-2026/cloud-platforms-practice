@@ -5,12 +5,12 @@
 | Owner | Steven |
 | Cross-reviewer | Julián |
 | Research date | 2026-12-15 |
-| Status | Research done; account created on the Hobby plan; the deployment waits for the organization owner to approve the Vercel GitHub App |
+| Status | Deployed to QA and PROD (2026-12-16); the update test 1.0.0 → 1.0.1 is pending |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official Vercel documentation, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the items that wait for the GitHub App approval are marked *Pending*.
+**How to read this page.** Part A comes from the official Vercel documentation, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the update test, which waits for the promotions, is marked *Pending*.
 
 ## Part A · Research (no repository needed)
 
@@ -86,15 +86,19 @@
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | *Pending* | *Pending* | *Pending* |
-| PROD | `main` | *Pending* | *Pending* | *Pending* |
+| QA | `test` | https://cloud-platforms-practice-git-test-steven-morales.vercel.app | Yes, automatic certificate | Yes, Git integration (Preview deployments of `test`) |
+| PROD | `main` | https://cloud-platforms-practice.vercel.app | Yes, automatic certificate | Yes, Git integration (production branch `main`) |
+
+Both pages show "Static hosting": Vercel serves `public/` from its CDN and runs no function. Checked on 2026-12-16 with commit `5f9e0cf` (version 0.1.0, the code on `test` and `main` that day).
 
 ### B2. Steps followed
 1. 2026-12-15: Vercel account created with GitHub on the **Hobby** plan (personal projects), no card.
-2. 2026-12-15: requested the Vercel GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`. *Pending*: approval by the organization owner.
-3. *Pending*: import the repository; preset **Other**, build command `npm run build`, output directory `public`; production branch `main`.
-4. *Pending*: add `APP_ENV=production` (Production) and `APP_ENV=qa` (Preview, branch `test`); redeploy.
-5. *Pending*: check Deployment Protection, open both URLs and save the evidence.
+2. 2026-12-15: requested the Vercel GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`. Approved by the organization owner on 2026-12-16.
+3. 2026-12-16: imported the repository. Vercel detected the preset **Express** (the risk noted in A4), so it was changed to **Other**. With Other the defaults are already build command `npm run build` and output directory `public`, so no override and no `vercel.json` were needed. Vercel asked for an e-mail verification code before the first deployment.
+4. The first deployment came from `dev`, the default branch of the repository, and was marked Production. The production branch of the project is `main`, so production was redeployed from `main` and QA was deployed from `test`.
+5. Added `APP_ENV=production` (Production) and `APP_ENV=qa` (Preview, branch `test` only).
+6. Deployment Protection: the default Vercel Authentication protected every URL except the production domains, so the QA branch URL asked for a Vercel login. It was turned off for this project, so the QA URL is public like the PROD one.
+7. Opened both URLs and `/build-info.json`, and saved the evidence.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
@@ -106,7 +110,14 @@
 *Pending*: it runs after the promotions of 1.0.0 and 1.0.1 to `test` and `main`.
 
 ### B5. Evidence
-Files in `evidence/vercel/` (see `evidence/README.md`). *Pending.*
+Files in `evidence/vercel/` (see `evidence/README.md`); the URL is written above each screenshot.
+
+| # | File |
+|---|---|
+| 1 | `qa-home-20261216.png`, `prod-home-20261216.png` |
+| 2, 3 | `deployments-20261216.png`: Preview from `test` and Production from `main`, both Ready |
+| 4 | *Pending* (update test) |
+| 5 | `qa-build-info-20261216.png`, `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up
 - Cost during the practice: USD 0 (Hobby plan, no card).

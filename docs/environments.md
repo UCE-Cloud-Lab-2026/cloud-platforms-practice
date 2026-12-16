@@ -26,7 +26,7 @@ Fill in one row per platform when its implementation is done.
 | AWS Elastic Beanstalk | Julián | | | | | |
 | DigitalOcean App Platform | Joel | | | | | |
 | Railway | Joel | | | | | |
-| Vercel | Steven | | | | | |
+| Vercel | Steven | Production branch `main`; QA = Preview deployments of `test` with `APP_ENV=qa` scoped to that branch | https://cloud-platforms-practice-git-test-steven-morales.vercel.app | https://cloud-platforms-practice.vercel.app | Yes | Hobby plan; static from `public/` |
 | Netlify | Steven | | | | | |
 | Heroku | Jhon | | | | | |
 | Supabase (provisional) | Jhon | Two projects (`qa`, `prod`) | n/a | n/a | | |
