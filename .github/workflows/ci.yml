@@ -9,6 +9,9 @@ on:
     branches: [dev, test, main]
   pull_request:
     branches: [dev, test, main]
+    # The default types plus ready_for_review, so a draft pull request is
+    # checked again when it is marked as ready.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
