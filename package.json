@@ -1,6 +1,6 @@
 {
   "name": "cloud-platforms-practice",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Hello World app used to compare cloud platforms, each with a QA and a PROD environment.",
   "private": true,
   "main": "server.js",

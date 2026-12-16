@@ -47,6 +47,18 @@ Optional local settings: copy `.env.example` to `.env` and start with `node --en
 
 ## 3. Daily workflow
 
+### Find your task
+
+The same work appears in three places; it is one task, never two:
+
+| Where | What it is for |
+|---|---|
+| [Jira, epic GPW-177](https://proyectosuce.atlassian.net/browse/GPW-177) (Sprint 4 of the GPW board) | Official plan: owner, estimate, due date, acceptance criteria and **time logging** |
+| [GitHub issues](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/issues?q=is%3Aopen+assignee%3A%40me) (CB-00 to CB-13) | Technical work: activities, pull requests, evidence. The *Jira References* section of each issue links to its GPW tickets |
+| [GitHub Project](https://github.com/orgs/UCE-Cloud-Lab-2026/projects/1) | Progress of every issue at a glance |
+
+Use the GPW key of your Jira task (for example `GPW-186`) in your branch, commits and pull request.
+
 ### Update `dev` before you start
 
 ```bash
@@ -56,10 +68,10 @@ git pull
 
 ### Create a branch
 
-Branch names: `feature/<platform>-<short-description>`, `docs/<short-description>` or `fix/<short-description>`, lowercase with hyphens.
+Branch names: `feature/GPW-<number>-<short-description>` (also `docs/GPW-…` or `fix/GPW-…`), with the key of your Jira task and a lowercase description with hyphens.
 
 ```bash
-git switch -c feature/vercel-qa-prod
+git switch -c feature/GPW-186-vercel-deployment
 ```
 
 ### Work on your platform
@@ -83,26 +95,45 @@ A change to a shared file needs a pull request of its own, a short explanation o
 
 ### Commit
 
-Small commits with a clear message: `type(scope): summary`, in English and in the imperative.
+Small commits whose message starts with the Jira key and then says, in English and in the imperative, what the commit does.
 
 ```bash
 git add docs/platforms/vercel.md evidence/vercel/
-git commit -m "docs(vercel): record the QA and PROD set-up"
+git commit -m "GPW-186 Configure Vercel QA and production deployments"
 ```
 
-Types: `feat`, `fix`, `docs`, `test`, `ci`, `chore`. Scope: the platform (`vercel`, `heroku`…) or `app`, `ci`, `repo`. Check with `git status` that you are not adding `.env`, `node_modules/` or screenshots with private data.
+Check with `git status` that you are not adding `.env`, `node_modules/` or screenshots with private data.
 
 ### Open a pull request
 
 ```bash
-git push -u origin feature/vercel-qa-prod
+git push -u origin feature/GPW-186-vercel-deployment
 ```
 
-Then, on GitHub, open a pull request **to `dev`** (it is the default branch), fill in the template and write `Closes #<issue>`.
+Then, on GitHub, open a pull request **to `dev`** (it is the default branch):
+
+- Title: `GPW-<number> | <what it does>`, for example `GPW-186 | Research and deploy Hello World on Vercel`.
+- Fill in the template, with the Jira key and `Closes #<issue>` (for example `Closes #8`).
 
 ### Ask for a review
 
-Request a review from your cross-reviewer (see the README) in the *Reviewers* box and tell them in the team channel. The reviewer checks the template's checklist, runs the steps under "How to review" and approves or asks for changes. The author merges after the approval and after CI is green, and deletes the branch.
+[`.github/CODEOWNERS`](.github/CODEOWNERS) requests your cross-reviewer automatically when the pull request touches your platform's files. If nobody was requested (for example the reviewer has not joined the organization yet), choose them in the *Reviewers* box. Tell them in the team channel. The reviewer checks the template's checklist, runs the steps under "How to review" and approves or asks for changes. Never approve your own pull request. The author merges after the approval and after CI is green, and deletes the branch.
+
+### Fix review comments
+
+1. Make the changes on the same branch, commit (`GPW-186 Fix the QA environment variable`) and push: the pull request updates itself and CI runs again.
+2. Answer each comment and mark the conversation as resolved when it is fixed. Promotions to `test` and `main` cannot be merged with open conversations.
+3. Select *Re-request review* next to the reviewer's name.
+
+### Update the project and log your time
+
+| When | GitHub Project (status of your issue) | Jira |
+|---|---|---|
+| You start | In Progress | Move the task to *En curso* |
+| You open the pull request | In Review | — |
+| Merged and reviewed, every acceptance criterion met with evidence | Done (closing the issue does it) | Move the task to *Listo* |
+
+Log the hours you actually worked **only in Jira** (*Log work* on your GPW task), never in GitHub. Do not close an issue while an acceptance criterion is still open.
 
 ### Resolve conflicts
 
@@ -111,7 +142,7 @@ If GitHub says the branch has conflicts with `dev`:
 ```bash
 git switch dev
 git pull
-git switch feature/vercel-qa-prod
+git switch feature/GPW-186-vercel-deployment
 git merge dev
 # edit the files marked with <<<<<<< and >>>>>>>, keep both changes where it makes sense
 git add <files>
@@ -152,3 +183,11 @@ Use the sections of `docs/platforms/_template.md` (already copied into each plat
 - A deploy workflow that needs a token uses a GitHub Secret that the repository admin adds; never paste it in the workflow, an issue or a pull request.
 - If you committed a secret by mistake, do not just delete the file: tell Julián at once, revoke the key in the platform and create a new one.
 - Do not add dependencies, change `engines` or add files that several platforms read (`Procfile`, `.nvmrc`, `.node-version`) without agreeing it in the team channel: they change every platform's build.
+
+## 8. Avoid unnecessary costs
+
+- Use the free plan or the student credit of each platform; read its limits before creating anything and record them in your platform file.
+- Do not enter a credit card, start a paid plan or a trial that turns into a paid plan without the team's agreement in the team channel.
+- Create only what the practice needs: one QA and one PROD environment, the smallest size available.
+- Where the platform offers spending limits or budget alerts, turn them on.
+- After the evaluation, stop or delete every resource (including databases, IP addresses and snapshots) and record it in [docs/costs.md](docs/costs.md).
