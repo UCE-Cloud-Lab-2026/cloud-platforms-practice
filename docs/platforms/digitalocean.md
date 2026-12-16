@@ -142,11 +142,11 @@ Files in [`evidence/digitalocean/`](../../evidence/digitalocean/), taken on 2026
 
 | # | Evidence | QA | PROD |
 |---|---|---|---|
-| 1 | Page at its public URL | Pending (`qa-home-20261216.png`) | Pending (`prod-home-20261216.png`) |
+| 1 | Page at its public URL | `qa-home-20261216.png` | `prod-home-20261216.png` |
 | 2 | Branch settings (Source: branch, Autodeploy) | `qa-branch-settings-20261216.png` | `prod-branch-settings-20261216.png` |
 | 3 | Build log | `qa-build-log-20261216.png` | `prod-build-log-20261216.png` |
 | 4 | Update test `1.0.1` | Pending | Pending |
-| 5 | `/build-info.json` | Pending (`qa-build-info-20261216.png`) | Pending (`prod-build-info-20261216.png`) |
+| 5 | `/build-info.json` | `qa-build-info-20261216.png` | `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up
 - Price: USD 5.00 per month per app, billed by the second [1]. Both apps cost about USD 0.33 per day.
