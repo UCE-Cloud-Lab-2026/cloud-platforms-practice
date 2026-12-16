@@ -2,7 +2,7 @@
 
 Same criteria for every platform. The data comes from the page of each platform in [`docs/platforms/`](platforms/), where every price and limit has its official link and the date it was read. An empty cell needs a reason ("not applicable", "not verified").
 
-State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA). Six platforms run the app in QA and PROD. Heroku and Supabase were only researched.
+State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA). Six platforms run the app in QA and PROD. Supabase runs a small database demo in QA and PROD, because it cannot host the page. Heroku was only researched.
 
 ## How to read it
 
@@ -21,7 +21,7 @@ There are two ways to publish the same app, and that explains most of the differ
 | [Vercel](platforms/vercel.md) | Front-end cloud with serverless functions | Static files | Hobby, USD 0, only personal and non-commercial use | No | Front ends, with a preview of every branch |
 | [Netlify](platforms/netlify.md) | Hosting for static sites with serverless functions | Static files | Free, 300 credits a month | No | Static sites and landing pages |
 | [Heroku](platforms/heroku.md) (research) | PaaS | Would run the Node.js server | None; student credit of USD 13 a month | Yes, even for the student credit | Server apps of teams that accept a fixed price for simplicity |
-| [Supabase](platforms/supabase.md) (research) | BaaS (backend as a service) | Cannot host the page | Free, two active projects | Not verified for Free | Database, users and API of an app hosted elsewhere |
+| [Supabase](platforms/supabase.md) | BaaS (backend as a service) | A version table read through its REST API; it cannot host the page | Free, two active projects | No | Database, users and API of an app hosted elsewhere |
 
 ## Environments and delivery
 
@@ -34,7 +34,7 @@ There are two ways to publish the same app, and that explains most of the differ
 | Vercel | Native (GitHub App) | Production branch `main`; QA is the preview of `test` | Yes | No |
 | Netlify | Native (GitHub App) | Production branch `main`; QA is the branch deploy of `test` | Yes | No |
 | Heroku (research) | Native (OAuth); needs admin access to the repository | Planned: two apps in one pipeline | Yes | Eco after 30 minutes; Basic no |
-| Supabase (research) | Native, for migrations and functions | Planned: two projects | Yes, for its API | Free: paused after 1 week of low activity |
+| Supabase | Native, for migrations and functions; not connected in the demo | Two projects, each with its own database | Yes, for its API | Free: paused after 1 week of low activity |
 
 ## Measured time and cost
 
@@ -49,7 +49,7 @@ Time from the merge into `test` to the new version in QA, measured by Julián on
 | DigitalOcean | 18:17:26 | 1 min 26 s | USD 10 |
 | Elastic Beanstalk | 18:20:14 | 4 min 14 s, **not comparable**: it includes the one-time manual installation of the sync | About USD 24 |
 | Heroku | Not deployed | Not applicable | USD 14 with Basic; USD 5 with Eco, which sleeps |
-| Supabase | Not deployed | Not applicable | USD 0 with two Free projects; about USD 35 on Pro |
+| Supabase | Not applicable: no Git trigger | Not comparable: the SQL was run by hand | USD 0 with two Free projects; about USD 35 on Pro |
 
 - It is one measurement for each platform, so it shows the order of magnitude, not an average.
 - During the test every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
@@ -70,7 +70,7 @@ From 1 (hard) to 5 (easy). It is an opinion of the team, based on the steps writ
 | DigitalOcean | 3 | The default size costs USD 24 a month and must be changed; the branch, the commit and the health check are set by hand |
 | Elastic Beanstalk | 2 | No Git trigger and no HTTPS; the lab denies the usual pipelines, so the team wrote its own sync |
 | Heroku | Not scored | Not deployed |
-| Supabase | Not scored | Not deployed; it has another purpose |
+| Supabase | Not scored | It has another purpose. The table and its API were ready in minutes, with no card, but the access rules must be written in SQL |
 
 ## WordPress (additional activity)
 
@@ -96,4 +96,5 @@ Details: [wordpress.md](platforms/wordpress.md).
   - Live Auctions needs a server that is always on, with WebSocket connections for the bids, and a PostgreSQL database. The static platforms do not cover that by themselves.
   - It runs our API, web server and database with Docker Compose, in an AWS account where we control the network and the permissions.
   - The price of that control is more work: HTTPS and the delivery pipeline are ours to build. For a small project without those needs, we would choose Railway.
-- **What the practice shows:** the code was the same on the six platforms. What changed was who manages the server, how the branch becomes an environment, and what it costs to keep it on.
+- **Supabase does not compete with them.** It gives an app its data and its API, so it would be used together with one of the other platforms.
+- **What the practice shows:** the code was the same on the six platforms that host the page. What changed was who manages the server, how the branch becomes an environment, and what it costs to keep it on.
