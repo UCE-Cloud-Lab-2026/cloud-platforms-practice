@@ -1,0 +1,34 @@
+flowchart LR
+  dev_work["feature/GPW-*<br/>work branches"] -->|PR + review + CI| dev["dev<br/>integration"]
+  dev -->|promotion PR<br/>1 approval + CI| test["test<br/>QA"]
+  test -->|promotion PR<br/>1 approval + CI| main["main<br/>PROD"]
+
+  subgraph repo["GitHub · UCE-Cloud-Lab-2026/cloud-platforms-practice"]
+    dev_work
+    dev
+    test
+    main
+  end
+
+  subgraph static["Static hosting: npm run build → public/"]
+    amplify["AWS Amplify Hosting"]
+    vercel["Vercel"]
+    netlify["Netlify"]
+  end
+
+  subgraph server["Node.js server: npm start → server.js"]
+    eb["AWS Elastic Beanstalk"]
+    railway["Railway"]
+    do["DigitalOcean App Platform"]
+    heroku["Heroku"]
+  end
+
+  test -->|APP_ENV=qa| static
+  test -->|APP_ENV=qa| server
+  main -->|APP_ENV=production| static
+  main -->|APP_ENV=production| server
+
+  subgraph other["Outside the branch flow"]
+    wp["WordPress on Railway<br/>(additional, Docker image)"]
+    supa["Supabase<br/>(BaaS, separate deliverable)"]
+  end
