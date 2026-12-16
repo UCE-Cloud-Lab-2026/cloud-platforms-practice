@@ -18,7 +18,7 @@ The page shows:
 
 It adapts to phones and desktops and follows the light or dark mode of the device.
 
-> **Status:** version `0.1.0`, the starting point for every platform. Steven reviews the shared app; after his review it becomes `1.0.0`.
+> **Status:** version `1.0.0`, approved by Steven after his review of the shared app (GPW-182); it reaches `test` and `main` through the reviewed promotions. The shared update test raises it to `1.0.1` once (see [docs/workflow.md](docs/workflow.md#versions)).
 
 ## Quick start
 
