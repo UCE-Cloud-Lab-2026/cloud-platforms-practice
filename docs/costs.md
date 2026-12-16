@@ -12,7 +12,7 @@ Rules:
 | AWS Elastic Beanstalk | | | | | | |
 | DigitalOcean App Platform | | | | | | |
 | Railway | | | | | | |
-| Vercel | | | | | | |
+| Vercel | Hobby | No | USD 0 | USD 0 within the Hobby limits | No | [Vercel pricing](https://vercel.com/pricing), 2026-12-15 |
 | Netlify | | | | | | |
 | Heroku | | | | | | |
 | Supabase | | | | | | |
