@@ -17,10 +17,20 @@ Rules:
 | Heroku | None yet; planned: Basic, one dyno per environment | Required; none entered yet | USD 0 (nothing created) | USD 14 (2 × USD 7); USD 5 with Eco, which sleeps | Yes, until both apps are deleted or scaled to zero | [Pricing](https://www.heroku.com/pricing/), [Usage and billing](https://devcenter.heroku.com/articles/usage-and-billing), 2026-12-15 |
 | Supabase | None yet; planned: Free, two projects | Not verified for Free; none entered | USD 0 (nothing created) | USD 0 with two Free projects; about USD 35 on Pro (25 + 2 × 10 of compute − 10 of credit) | No on Free; on Pro, until the projects are deleted and the plan is cancelled | [Pricing](https://supabase.com/pricing), [Billing](https://supabase.com/docs/guides/platform/billing-on-supabase), 2026-12-16 |
 | WordPress | Railway Trial (USD 5 credit, 30 days), shared with the Railway row | No | USD 0 | Not verified (one environment) | Yes, two services and two volumes until the project is deleted | [Pricing](https://railway.com/pricing), 2026-12-15 |
-| **Total** | | | | | | |
+| **Total** | | | About USD 1.60 (estimate with one day of DigitalOcean): Amplify under 0.10, Elastic Beanstalk 1.20, DigitalOcean 0.33 a day; the rest 0 | About USD 34 for the platforms deployed with a known price: Elastic Beanstalk 24, DigitalOcean 10, Amplify under 0.10, Vercel and Netlify 0. Railway and WordPress are not verified; Heroku would add 14 | | |
 
 ## Clean-up after the evaluation
 
+Delete the resources that charge by the hour first: Elastic Beanstalk and DigitalOcean. The steps are in section B6 of each page.
+
 | Platform | Resource | Owner | Deleted on | Checked by |
 |---|---|---|---|---|
-| | | | | |
+| AWS Amplify Hosting | App `cloud-practice-hello` | Julián | Pending | |
+| AWS Elastic Beanstalk | Environments `cloud-practice-qa` and `cloud-practice-prod`, then the application and its versions | Julián | Pending | |
+| DigitalOcean App Platform | Apps `cloud-practice-qa` and `cloud-practice-prod` | Joel | Pending | |
+| Railway | Project with the environments `qa` and `production` | Joel | Pending | |
+| WordPress | Railway project `WORDPRESS`: two services and two volumes | Joel | Pending | |
+| Vercel | Project `cloud-platforms-practice` | Steven | Pending | |
+| Netlify | Project `cloud-platforms-practice` | Steven | Pending | |
+| Heroku | Nothing created | Jhon | Not applicable | |
+| Supabase | Nothing created | Jhon | Not applicable | |

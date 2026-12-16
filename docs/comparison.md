@@ -1,36 +1,99 @@
 # Platform comparison
 
-Same criteria for every platform. Every price or limit links to its official source with the date it was read.
-An empty cell needs a reason ("not applicable", "not verified").
+Same criteria for every platform. The data comes from the page of each platform in [`docs/platforms/`](platforms/), where every price and limit has its official link and the date it was read. An empty cell needs a reason ("not applicable", "not verified").
 
-| Criterion | Amplify | Elastic Beanstalk | DigitalOcean | Railway | Vercel | Netlify | Heroku | Supabase |
-|---|---|---|---|---|---|---|---|---|
-| Service model | | | | | | | | |
-| Runs the Node.js server or only static files | | | | | | | | |
-| Free option or credits | | | | | | | | |
-| Credit card required | | | | | | | | |
-| GitHub integration (native, Actions, CLI) | | | | | | | | |
-| Two environments (QA and PROD) and how | | | | | | | | |
-| Automatic HTTPS | | | | | | | | |
-| Time from push to live (measured) | | | | | | | | |
-| Sleeps or pauses when idle | | | | | | | | |
-| Monthly cost of QA + PROD | | | | | | | | |
-| Ease of set-up (1–5, with reason) | | | | | | | | |
-| Best fit for | | | | | | | | |
+State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA). Six platforms run the app in QA and PROD. Heroku and Supabase were only researched.
+
+## How to read it
+
+There are two ways to publish the same app, and that explains most of the differences:
+- **Static:** the platform runs `npm run build` and publishes the files of `public/` from a CDN. There is no server of ours.
+- **Node.js server:** the platform keeps `npm start` running, so `/health` and `/api/info` answer.
+
+## General
+
+| Platform | Service model | What it runs here | Free option or credits | Card required | Best fit for |
+|---|---|---|---|---|---|
+| [AWS Amplify Hosting](platforms/amplify.md) | Managed hosting for web front ends | Static files | AWS Academy lab credits; the Basic plan (USD 0) does not apply to the lab console | No in the lab; not verified for an own account | Front ends of teams that already use AWS |
+| [AWS Elastic Beanstalk](platforms/elastic-beanstalk.md) | PaaS on EC2 instances of your own account | Node.js server | AWS Academy lab credits | No in the lab; not verified for an own account | Back ends that need control of the server and other AWS services |
+| [DigitalOcean App Platform](platforms/digitalocean.md) | PaaS | Node.js server | Free only for static sites; the account has a USD 5 sign-up credit | Yes, a payment method | Small APIs with a fixed monthly price |
+| [Railway](platforms/railway.md) | PaaS | Node.js server | Trial: USD 5 of credit for 30 days | No for the trial | Prototypes with a server and a database |
+| [Vercel](platforms/vercel.md) | Front-end cloud with serverless functions | Static files | Hobby, USD 0, only personal and non-commercial use | No | Front ends, with a preview of every branch |
+| [Netlify](platforms/netlify.md) | Hosting for static sites with serverless functions | Static files | Free, 300 credits a month | No | Static sites and landing pages |
+| [Heroku](platforms/heroku.md) (research) | PaaS | Would run the Node.js server | None; student credit of USD 13 a month | Yes, even for the student credit | Server apps of teams that accept a fixed price for simplicity |
+| [Supabase](platforms/supabase.md) (research) | BaaS (backend as a service) | Cannot host the page | Free, two active projects | Not verified for Free | Database, users and API of an app hosted elsewhere |
+
+## Environments and delivery
+
+| Platform | GitHub integration | How QA and PROD are separated | Automatic HTTPS | Sleeps or pauses when idle |
+|---|---|---|---|---|
+| Amplify | Native (GitHub App) | One app, one connected branch per environment | Yes | No |
+| Elastic Beanstalk | None built in; each instance checks its branch every 2 minutes | Two environments of one application | **No**: a single instance without a certificate | No, but the lab stops the instances when its session ends |
+| DigitalOcean | Native (GitHub App) | Two apps | Yes | No; it is optional and off |
+| Railway | Native (GitHub App), after CI passes | One project, two environments | Yes | No during the trial; yes on the Free plan, after 5–10 minutes |
+| Vercel | Native (GitHub App) | Production branch `main`; QA is the preview of `test` | Yes | No |
+| Netlify | Native (GitHub App) | Production branch `main`; QA is the branch deploy of `test` | Yes | No |
+| Heroku (research) | Native (OAuth); needs admin access to the repository | Planned: two apps in one pipeline | Yes | Eco after 30 minutes; Basic no |
+| Supabase (research) | Native, for migrations and functions | Planned: two projects | Yes, for its API | Free: paused after 1 week of low activity |
+
+## Measured time and cost
+
+Time from the merge into `test` to the new version in QA, measured by Julián on 2026-12-16 with a check every 15 seconds ([#30](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/30)). The merge was at 18:16:00 (Ecuador time). Each time can be up to about 15 seconds high.
+
+| Platform | Version `1.0.0` seen in QA | Time | Monthly cost of QA + PROD |
+|---|---|---|---|
+| Vercel | 18:16:30 | 30 s | USD 0 within the Hobby limits |
+| Netlify | 18:16:30 | 30 s | USD 0 within 300 credits |
+| Railway | 18:16:58 | 58 s (it waits for CI) | Not verified: it depends on the real use |
+| Amplify | 18:17:26 | 1 min 26 s | Under USD 0.10 |
+| DigitalOcean | 18:17:26 | 1 min 26 s | USD 10 |
+| Elastic Beanstalk | 18:20:14 | 4 min 14 s, **not comparable**: it includes the one-time manual installation of the sync | About USD 24 |
+| Heroku | Not deployed | Not applicable | USD 14 with Basic; USD 5 with Eco, which sleeps |
+| Supabase | Not deployed | Not applicable | USD 0 with two Free projects; about USD 35 on Pro |
+
+- It is one measurement for each platform, so it shows the order of magnitude, not an average.
+- During the test every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
+- The test of `1.0.1` is pending; each owner records it in section B4 of their page.
+
+Sources and dates of the costs: [costs.md](costs.md).
+
+## Ease of set-up
+
+From 1 (hard) to 5 (easy). It is an opinion of the team, based on the steps written by each owner.
+
+| Platform | Score | Reason |
+|---|---|---|
+| Railway | 5 | It detected Node.js, the start command, the branch and the commit; only `APP_ENV` was added |
+| Netlify | 4 | Two build settings; branch deploys had to be turned on and the site made public |
+| Vercel | 4 | It took the app for Express, so the preset was changed to *Other*; the login on the QA URL was turned off |
+| Amplify | 4 | Simple in the console; the first build did not show the commit and was repeated |
+| DigitalOcean | 3 | The default size costs USD 24 a month and must be changed; the branch, the commit and the health check are set by hand |
+| Elastic Beanstalk | 2 | No Git trigger and no HTTPS; the lab denies the usual pipelines, so the team wrote its own sync |
+| Heroku | Not scored | Not deployed |
+| Supabase | Not scored | Not deployed; it has another purpose |
 
 ## WordPress (additional activity)
 
 | Criterion | Value |
 |---|---|
-| Where it runs | |
-| Components (server, database, storage) | |
-| HTTPS | |
-| Monthly cost | |
-| How it was deleted after the evaluation | |
+| Where it runs | Railway: https://wordpress-production-bd72c415.up.railway.app |
+| Components (server, database, storage) | Official `wordpress` image (Apache and PHP), MySQL, and one volume for each |
+| HTTPS | Yes, automatic; `http://` redirects to `https://` |
+| Persistence | The test post survived a redeploy of WordPress and a restart of MySQL |
+| Monthly cost | Not verified. During the practice, USD 0 from the trial credit |
+| How it was deleted after the evaluation | Pending: Project Settings → Danger → Delete project |
+
+Details: [wordpress.md](platforms/wordpress.md).
 
 ## Conclusions
 
-- Easiest for a static site:
-- Easiest for a Node.js server:
-- Cheapest for two environments:
-- What we would choose for the Live Auctions project, and why:
+- **Easiest for a static site:** Netlify. It published `public/` with two settings, at USD 0 and in about 30 seconds. Vercel gives the same time and price, but its free plan is only for personal and non-commercial use.
+- **Easiest for a Node.js server:** Railway. It needed one variable, no card and no configuration file, and it waits for CI before it deploys.
+- **Cheapest for two environments:**
+  - Static: Vercel and Netlify, USD 0.
+  - Server, always on, with a known price: DigitalOcean, USD 10. Heroku Eco costs USD 5 but it sleeps. Railway could cost less, but its monthly cost was not verified.
+- **What we would choose for the Live Auctions project, and why:** Elastic Beanstalk, which the project already uses.
+  - Live Auctions needs a server that is always on, with WebSocket connections for the bids, and a PostgreSQL database. The static platforms do not cover that by themselves.
+  - It runs our API, web server and database with Docker Compose, in an AWS account where we control the network and the permissions.
+  - The price of that control is more work: HTTPS and the delivery pipeline are ours to build. For a small project without those needs, we would choose Railway.
+- **What the practice shows:** the code was the same on the six platforms. What changed was who manages the server, how the branch becomes an environment, and what it costs to keep it on.
