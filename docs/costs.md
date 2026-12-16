@@ -14,7 +14,7 @@ Rules:
 | Railway | Trial (USD 5 credit, 30 days) | No | USD 0 | Not verified | Yes, until the project is deleted (or the trial ends) | [Pricing](https://railway.com/pricing), [Free trial](https://docs.railway.com/reference/pricing/free-trial), 2026-12-14 |
 | Vercel | | | | | | |
 | Netlify | | | | | | |
-| Heroku | | | | | | |
+| Heroku | None yet; planned: Basic, one dyno per environment | Required; none entered yet | USD 0 (nothing created) | USD 14 (2 × USD 7); USD 5 with Eco, which sleeps | Yes, until both apps are deleted or scaled to zero | [Pricing](https://www.heroku.com/pricing/), [Usage and billing](https://devcenter.heroku.com/articles/usage-and-billing), 2026-12-15 |
 | Supabase | | | | | | |
 | WordPress | Railway Trial (USD 5 credit, 30 days), shared with the Railway row | No | USD 0 | Not verified (one environment) | Yes, two services and two volumes until the project is deleted | [Pricing](https://railway.com/pricing), 2026-12-15 |
 | **Total** | | | | | | |
