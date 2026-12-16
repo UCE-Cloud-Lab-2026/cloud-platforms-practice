@@ -27,7 +27,7 @@ Fill in one row per platform when its implementation is done.
 | DigitalOcean App Platform | Joel | | | | | |
 | Railway | Joel | | | | | |
 | Vercel | Steven | | | | | |
-| Netlify | Steven | | | | | |
+| Netlify | Steven | Production branch `main`; QA = branch deploy of `test` with `APP_ENV=qa` for that branch | https://test--cloud-platforms-practice.netlify.app | https://cloud-platforms-practice.netlify.app | Yes | Free plan (credits); static from `public/` |
 | Heroku | Jhon | | | | | |
 | Supabase (provisional) | Jhon | Two projects (`qa`, `prod`) | n/a | n/a | | |
 | WordPress (additional) | Joel | One environment | | | | |

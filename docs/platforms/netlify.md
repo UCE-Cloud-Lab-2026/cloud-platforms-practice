@@ -5,12 +5,12 @@
 | Owner | Steven |
 | Cross-reviewer | Julián |
 | Research date | 2026-12-15 |
-| Status | Research done; account created on the Free plan; the deployment waits for the organization owner to approve the Netlify GitHub App |
+| Status | Deployed to QA and PROD (2026-12-16); the update test 1.0.0 → 1.0.1 is pending |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official Netlify documentation and pricing pages, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the items that wait for the GitHub App approval are marked *Pending*.
+**How to read this page.** Part A comes from the official Netlify documentation and pricing pages, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the update test, which waits for the promotions, is marked *Pending*.
 
 ## Part A · Research (no repository needed)
 
@@ -78,15 +78,20 @@ Netlify moved new accounts to **credit-based plans** on 2025-09-04; accounts cre
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | *Pending* | *Pending* | *Pending* |
-| PROD | `main` | *Pending* | *Pending* | *Pending* |
+| QA | `test` | https://test--cloud-platforms-practice.netlify.app | Yes, automatic certificate | Yes, branch deploy of `test` |
+| PROD | `main` | https://cloud-platforms-practice.netlify.app | Yes, automatic certificate | Yes, production branch `main` |
+
+Both pages show "Static hosting": Netlify serves `public/` from its CDN. Checked on 2026-12-16 with commit `5f9e0cf` (version 0.1.0, the code on `test` and `main` that day). The free plan adds a "Powered by Netlify" badge to the pages.
 
 ### B2. Steps followed
 1. 2026-12-15: Netlify account created with GitHub on the **Free** plan, no card.
-2. *Pending*: request the Netlify GitHub App on `UCE-Cloud-Lab-2026`, only for `cloud-platforms-practice`, and its approval by the organization owner.
-3. *Pending*: import the repository; build command `npm run build`, publish directory `public`, production branch `main`.
-4. *Pending*: turn on branch deploys for `test` only; add `APP_ENV=production` (production) and `APP_ENV=qa` (branch deploy `test`).
-5. *Pending*: open both URLs and save the evidence.
+2. 2026-12-15: requested the Netlify GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`. Approved by the organization owner on 2026-12-16; the Netlify account was then linked to GitHub with "Connect".
+3. 2026-12-16: imported the repository with "Configure manually": branch to publish `main`, build command `npm run build`, publish directory `public`. No `netlify.toml` was needed.
+4. Branch deploys turned on for `test` only (allowed branches `main` and `test`), then a build of `test` was started.
+5. Added `APP_ENV=production` (production) and `APP_ENV=qa` (branch deploy `test`). The free plan does not allow choosing the scopes of a variable, so it applies to every scope. The first production deploy ran before the variable existed and already shows `production`, because the app reads Netlify's `CONTEXT=production`.
+6. Visitor access: new projects were **Private** (visitors had to sign in to the Netlify team, HTTP 401). Production and Deploy Preview visibility were changed to **Public**.
+7. Opened both URLs and `/build-info.json` without a Netlify session, and saved the evidence.
+8. Credits used: one production deploy (15 of the 300 monthly credits); branch deploys are free.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
@@ -98,7 +103,14 @@ Netlify moved new accounts to **credit-based plans** on 2025-09-04; accounts cre
 *Pending*: it runs after the promotions of 1.0.0 and 1.0.1 to `test` and `main`.
 
 ### B5. Evidence
-Files in `evidence/netlify/` (see `evidence/README.md`). *Pending.*
+Files in `evidence/netlify/` (see `evidence/README.md`); the URL is written above each screenshot.
+
+| # | File |
+|---|---|
+| 1 | `qa-home-20261216.png`, `prod-home-20261216.png` |
+| 2, 3 | `deployments-20261216.png`: branch deploy of `test` (Preview) and production deploy of `main` (Live) |
+| 4 | *Pending* (update test) |
+| 5 | `qa-build-info-20261216.png`, `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up
 - Cost during the practice: USD 0 (Free plan, no card).
