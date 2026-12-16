@@ -13,7 +13,7 @@ Rules:
 | DigitalOcean App Platform | | | | | | |
 | Railway | | | | | | |
 | Vercel | | | | | | |
-| Netlify | | | | | | |
+| Netlify | Free (credit-based, 300 credits per month) | No | USD 0 | USD 0 within 300 credits | No | [Netlify pricing](https://www.netlify.com/pricing/), 2026-12-15 |
 | Heroku | | | | | | |
 | Supabase | | | | | | |
 | WordPress | | | | | | |
