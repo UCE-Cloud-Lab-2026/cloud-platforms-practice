@@ -4,71 +4,113 @@
 |---|---|
 | Owner | Steven |
 | Cross-reviewer | Julián |
-| Research date | YYYY-MM-DD |
-| Status | Research |
+| Research date | 2026-12-15 |
+| Status | Research done; account created on the Hobby plan; the deployment waits for the organization owner to approve the Vercel GitHub App |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
+**How to read this page.** Part A comes from the official Vercel documentation, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the items that wait for the GitHub App approval are marked *Pending*.
+
 ## Part A · Research (no repository needed)
 
 ### A1. What it is
-Service model (static hosting, PaaS, BaaS, IaaS), what it runs and what it is usually used for.
+- **Service model:** frontend cloud / serverless platform. It serves static files from its CDN and runs server code as Vercel Functions [1][6].
+- **What it runs:** static sites, frontend frameworks and, since 2026, backends such as Express detected with zero configuration, each one as a single Vercel Function on Fluid compute [6].
+- **Typical use:** frontend and full-stack web apps that deploy on every push, with a preview URL for every branch.
+- **For our app:** static hosting of `public/` after `npm run build`, as agreed for the static platforms.
 
 ### A2. Plans and prices
 | Plan | Price | What it includes | Limits that matter here | Source (link, date) |
 |---|---|---|---|---|
-| | | | | |
+| Hobby | USD 0 | Git import, automatic CI/CD, CDN, preview deployments | Personal, non-commercial use only; 100 GB Fast Data Transfer and 1M Edge Requests per month; 100 deployments per day; 200 projects; when a limit is exceeded the feature waits up to 30 days | [1][2][3][4], 2026-12-15 |
+| Pro | USD 20 per user per month, with USD 20 of usage credit | Team collaboration, custom environments, higher limits | Not needed for the practice | [2][5], 2026-12-15 |
+| Enterprise | Custom | Custom limits and security | Not needed | [2], 2026-12-15 |
+
+- **QA + PROD:** both fit in the Hobby plan. Practice cost expected: USD 0. Monthly cost if both stayed on: USD 0 within the Hobby limits.
 
 ### A3. Requirements to start
-- Account type, credit card, student benefit:
-- GitHub permissions it asks for (personal account, organization, admin):
-- Restrictions on private repositories or team members:
+- **Account type, credit card, student benefit:**
+  - Sign-up with GitHub on the Hobby plan; no card is asked. The sign-up offers a Pro trial by default ("commercial projects"); **personal projects** must be chosen to stay on Hobby (checked on 2026-12-15).
+  - Student benefit: *Not verified*.
+- **GitHub permissions it asks for:**
+  - Vercel imports a repository through the **Vercel GitHub App**, which needs read and write access to checks, code, commit statuses, deployments, issues, pull requests, repository hooks and workflows (shown by GitHub on 2026-12-15).
+  - On an organization, a member who is not an owner can only **request** the app. Checked on 2026-12-15: the request for `UCE-Cloud-Lab-2026`, limited to this repository, needs an organization owner (Julián) to approve it.
+- **Restrictions on private repositories or team members:** on Hobby, a project belongs to one person; team collaboration needs Pro [2]. This repository is public, so contributors do not need Vercel seats.
 
 ### A4. How a deployment works
-- Build: command, runtime, detected framework or buildpack:
-- Run: static files or Node.js server (`npm start`, `PORT`):
-- Configuration file, if any (`amplify.yml`, `netlify.toml`, `vercel.json`, `Procfile`, `.do/app.yaml`, `railway.json`, workflow):
+- **Build:** framework preset, build command and output directory are project settings, or `vercel.json` [7].
+- **Risk for this repository:** Vercel detects an Express app with zero configuration when a file such as `server.js` at the root imports `express`, and then runs it as a Vercel Function instead of publishing static files [6]. Our `server.js` imports Express.
+- **Decision:** in the project settings use the framework preset **Other**, build command `npm run build` and output directory `public`, so Vercel publishes the static files. A `vercel.json` with the same three values is added only if the settings alone still create a function (to be checked on the first deployment).
+- **Run:** static files from the CDN; no Node.js server. The page shows "Static hosting".
+- **Variables set by Vercel:** `VERCEL`, `VERCEL_ENV`, `VERCEL_GIT_COMMIT_SHA`, `VERCEL_GIT_COMMIT_REF` [8]. `src/build-info.js` already reads them, so the page shows "Vercel", the commit and the branch without extra settings.
 
 ### A5. Environments
-How QA (`test` branch) and PROD (`main` branch) are separated: branches, environments, pipelines, projects.
+- Vercel has three default environments: Local, Preview and Production. Pushes to the **production branch** create production deployments; any other branch creates preview deployments [9].
+- **Custom environments** (for example `qa`) are only on Pro and Enterprise [9][10].
+- **Plan on Hobby** (the "preview branch for staging" workflow, available on all plans [10]):
+  - PROD: production branch `main`, `APP_ENV=production`.
+  - QA: preview deployments of branch `test`, with `APP_ENV=qa` set as a **Preview** variable for the branch `test` only [11]. The branch URL always points to the latest deployment of `test` [9].
+- Preview deployments of other branches and pull requests also appear; they are not used as QA.
 
 ### A6. HTTPS and domains
-Default domain, automatic certificate or not, custom domain.
+- Every deployment gets a `*.vercel.app` URL with HTTPS. The production domain follows `main`; the branch URL follows `test` [9].
+- Custom domain: possible on Hobby; not needed for the practice.
+- **Deployment Protection:** Vercel can require a Vercel login to open preview URLs; if it is on, it must be turned off for the QA branch URL to be public (checked on the first deployment) [12].
 
 ### A7. Limits, risks and open questions
-- Sleep or pause when idle:
-- Build minutes, bandwidth, credits:
-- What could block the demo:
-- Questions for the team or the instructor:
+- **Sleep when idle:** no; static files are always served.
+- **Build minutes, bandwidth, credits:** within the Hobby allowances above. The update test needs about four deployments.
+- **What could block the demo:**
+  - The GitHub App request not approved by the organization owner (no automatic deployments).
+  - Express detection turning `server.js` into a function (avoided with the preset **Other** and `public`).
+  - Deployment Protection on the QA URL.
+- **Questions for the team:** none.
+
+### A8. References
+1. Vercel Hobby plan — https://vercel.com/docs/plans/hobby (read 2026-12-15)
+2. Vercel pricing — https://vercel.com/pricing (read 2026-12-15)
+3. Vercel limits — https://vercel.com/docs/limits (read 2026-12-15)
+4. Fair use guidelines, commercial usage — https://vercel.com/docs/limits/fair-use-guidelines (read 2026-12-15)
+5. Vercel Pro plan — https://vercel.com/docs/plans/pro-plan (read 2026-12-15)
+6. Express on Vercel — https://vercel.com/docs/frameworks/backend/express (read 2026-12-15)
+7. Project configuration (`vercel.json`) — https://vercel.com/docs/project-configuration (read 2026-12-15)
+8. System environment variables — https://vercel.com/docs/environment-variables/system-environment-variables (read 2026-12-15)
+9. Environments — https://vercel.com/docs/deployments/environments (read 2026-12-15)
+10. Custom environments and staging workflows — https://vercel.com/docs/deployments/custom-environments (read 2026-12-15)
+11. Environment variables, Preview variables per branch — https://vercel.com/docs/environment-variables (read 2026-12-15)
+12. Deployment Protection — https://vercel.com/docs/deployment-protection (read 2026-12-15)
 
 ## Part B · Implementation (needs the shared app)
 
 ### B1. Result
 | Environment | Branch | URL | HTTPS | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| QA | `test` | *Pending* | *Pending* | *Pending* |
+| PROD | `main` | *Pending* | *Pending* | *Pending* |
 
 ### B2. Steps followed
-1.
-2.
+1. 2026-12-15: Vercel account created with GitHub on the **Hobby** plan (personal projects), no card.
+2. 2026-12-15: requested the Vercel GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`. *Pending*: approval by the organization owner.
+3. *Pending*: import the repository; preset **Other**, build command `npm run build`, output directory `public`; production branch `main`.
+4. *Pending*: add `APP_ENV=production` (Production) and `APP_ENV=qa` (Preview, branch `test`); redeploy.
+5. *Pending*: check Deployment Protection, open both URLs and save the evidence.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
-| `APP_ENV` | `qa` | `production` | No |
-| `PLATFORM_NAME` | | | No |
+| `APP_ENV` | `qa` (Preview, branch `test`) | `production` | No |
+| `PLATFORM_NAME` | Not needed (`VERCEL` is detected) | Not needed | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+*Pending*: it runs after the promotions of 1.0.0 and 1.0.1 to `test` and `main`.
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+Files in `evidence/vercel/` (see `evidence/README.md`). *Pending.*
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- Cost during the practice: USD 0 (Hobby plan, no card).
+- After the evaluation: delete the Vercel project (Settings → Advanced → Delete Project) and remove the repository from the Vercel GitHub App.
 
 ### B7. Cross-review
 Reviewer, date and comments.
