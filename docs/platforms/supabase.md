@@ -5,12 +5,12 @@
 | Owner | Jhon |
 | Cross-reviewer | Steven |
 | Research date | 2026-12-16 |
-| Status | Research done; nothing created, because the instructor has not confirmed the scope (see [A7](#a7-limits-risks-and-open-questions)) |
+| Status | Research done; basic demo running in QA and PROD ([Part B](#part-b--implementation-two-databases-qa-and-prod)); the update of PROD to `1.0.1` is pending |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official Supabase pages, read on 2026-12-16. Part B stays empty until the instructor confirms what Supabase must show. Sources are numbered and listed in [A8](#a8-references).
+**How to read this page.** Part A comes from the official Supabase pages, read on 2026-12-16. Part B is a basic demo made on the same day. Sources are numbered and listed in [A8](#a8-references).
 
 ## Part A · Research (no repository needed)
 
@@ -47,7 +47,7 @@ The Free limit of two projects counts every organization where the person is Own
 ### A3. Requirements to start
 - **Account type, credit card, student benefit:**
   - A Supabase account and an organization. Each organization has one plan and its own billing [2].
-  - Whether the Free plan asks for a card: *Not verified* (no account was created).
+  - The Free plan did not ask for a card at sign-up or when the two projects were created (checked on 2026-12-16).
   - Student benefit: *Not verified*.
 - **GitHub permissions it asks for:**
   - The integration is authorized from Project Settings → Integrations, and then a repository is chosen [9].
@@ -67,10 +67,10 @@ What is deployed is not the app: it is the **database schema**, the configuratio
 ### A5. Environments
 | Option | QA (`test`) | PROD (`main`) | Plan | Our choice |
 |---|---|---|---|---|
-| **Two projects** | Project `qa` | Project `prod` | Free | **Planned.** It is the set-up of the official guide for staging and production [10] |
+| **Two projects** | Project `qa` | Project `prod` | Free | **Used.** It is the set-up of the official guide for staging and production [10] |
 | Persistent branch | Branch of the PROD project, recommended by Supabase for staging or QA [8] | Base project | Pro | Not chosen: branching is not in Free [1] |
 
-- *Planned, if the scope is confirmed:* each project connected to this repository, with `test` as the production branch of `qa` and `main` as the one of `prod`. Whether two projects can use the same repository: *Not verified*. The alternative is option 2 of A4.
+- *Possible next step:* connect each project to this repository, with `test` as the production branch of `qa` and `main` as the one of `prod`. Whether two projects can use the same repository: *Not verified*. The alternative is option 2 of A4.
 - The two projects have different databases, URLs and keys, so a test in QA cannot change PROD data.
 
 ### A6. HTTPS and domains
@@ -84,12 +84,12 @@ What is deployed is not the app: it is the **database schema**, the configuratio
   - The *publishable* key is public: it only reaches what Row Level Security (RLS) allows [12].
   - The *secret* key skips RLS, so it never goes in the browser or in this repository [12].
   - The older `anon` and `service_role` keys are being deprecated in early 2027, so a new project uses the new ones [12].
-- **What could block the demo:** the missing confirmation of the scope, and a free project paused for inactivity on the day of the evaluation.
+- **What could block the demo:** a free project paused for inactivity on the day of the evaluation.
 - **Questions for the instructor:**
   1. Supabase does not host web pages. Must it be deployed, or is this comparison enough?
   2. If it must be shown, is a small table with a version row in QA and PROD, read through the REST API, a valid demonstration?
 
-No answer by 2026-12-16, so the implementation is marked as **Blocked: scope not confirmed**.
+There is no written answer yet. The task asks for something basic on each platform, so Part B follows question 2.
 
 ### A8. References
 All read on 2026-12-16.
@@ -107,40 +107,56 @@ All read on 2026-12-16.
 11. Project pausing: https://supabase.com/docs/guides/platform/free-project-pausing
 12. API keys: https://supabase.com/docs/guides/api/api-keys
 
-## Part B · Implementation (blocked: scope not confirmed)
+## Part B · Implementation (two databases, QA and PROD)
 
-Nothing was created: no account, no project, no keys and no cost. The sections below are filled in only if the instructor confirms what Supabase must show.
+Supabase cannot show the Hello World page (A1), so the demo is the basic thing it does well: a table that anyone can read through the automatic REST API. The table holds one row with the environment and the version. Done on 2026-12-16.
 
 ### B1. Result
-| Environment | Project | API URL | Connected branch |
-|---|---|---|---|
-| QA | Not created | | `test` |
-| PROD | Not created | | `main` |
+| Environment | Project | API URL | Version | Connected branch |
+|---|---|---|---|---|
+| QA | `cloud-practice-qa` | `https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info` | `1.0.1` | None (see B2) |
+| PROD | `cloud-practice-prod` | `https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info` | `1.0.0` | None (see B2) |
 
-### B2. Planned steps
-1. Create the projects `qa` and `prod` on the Free plan.
-2. `supabase init`, and one migration with a small table that holds the version, with RLS on and read-only access.
-3. Connect each project to its branch (A4, option 1 or 2).
-4. Change the version with a new migration. QA must change after the promotion to `test`, and PROD only after the promotion to `main`.
+Both projects are in the organization `cloud-practice`, on the Free plan, in the region group Americas. The API answers only to a request with the publishable key of the project, so the URL alone returns 401 in a browser. The key is in the dashboard: Settings → API Keys.
+
+### B2. Steps
+1. Sign up with GitHub and create an organization on the Free plan. No card was requested.
+2. Create the projects `cloud-practice-qa` and `cloud-practice-prod`. Each one has its own database, password, URL and keys.
+3. Create the table in the SQL Editor of each project with [`20261216234500_create_app_info.sql`](../../supabase/migrations/20261216234500_create_app_info.sql), and then set `environment` to `qa` or `production`.
+4. Read the table through the REST API with the publishable key:
+
+   ```bash
+   curl "https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info?select=environment,version" -H "apikey: <publishable key>"
+   ```
+
+**Not automatic yet:** the SQL was run by hand. The files are in `supabase/migrations/`, but the projects are not connected to GitHub, so a merge does not change them. If a project is connected later, delete the table first, because Supabase does not know that these files were already applied.
 
 ### B3. Environment variables
-| Name | QA | PROD | Secret? |
-|---|---|---|---|
-| `SUPABASE_PROJECT_ID` | Own value | Own value | No |
-| `SUPABASE_DB_PASSWORD` | Own value | Own value | **Yes**, only in GitHub Secrets |
-| `SUPABASE_ACCESS_TOKEN` | Same token | Same token | **Yes**, only in GitHub Secrets |
-
-Needed only with option 2 of A4.
+None. The app does not use Supabase, and there are no GitHub Secrets for it.
 
 ### B4. Update test (1.0.0 → 1.0.1)
-Not applicable: Supabase does not host the Hello World page.
+[`20261216235300_release_1_0_1.sql`](../../supabase/migrations/20261216235300_release_1_0_1.sql) was run only in QA:
+
+| Check through the REST API (UTC) | QA | PROD |
+|---|---|---|
+| 23:52, before | `1.0.0` | `1.0.0` |
+| 23:53, after the change in QA | `1.0.1` | `1.0.0` |
+
+- A change in QA does not touch PROD, because they are two databases.
+- The time is not comparable with the other platforms: there is no build and no Git trigger.
+- Pending: run the same file in PROD.
+
+**Security check:** with the publishable key, reading returns 200 and changing the version returns 401 (`permission denied for table app_info`). The role of that key has only the `SELECT` grant.
 
 ### B5. Evidence
-None: nothing was created.
+In [`evidence/supabase/`](../../evidence/supabase/):
+- `qa-create-table-20261216.png` and `prod-create-table-20261216.png`: the table created in each project;
+- `qa-update-1.0.1-20261216.png`: the new version in QA;
+- `rest-api-before-update-20261216.txt` and `rest-api-qa-updated-20261216.txt`: the answers of the API, including the refused change.
 
 ### B6. Cost and clean-up
 - Cost during the practice: USD 0.
-- Resources to delete after the evaluation: none. If the projects are created, delete both from the dashboard.
+- After the evaluation: in each project, Project Settings → General → Delete project.
 
 ### B7. Cross-review
 Reviewer, date and comments.

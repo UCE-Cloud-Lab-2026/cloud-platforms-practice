@@ -29,7 +29,7 @@ Fill in one row per platform when its implementation is done.
 | Vercel | Steven | | | | | |
 | Netlify | Steven | | | | | |
 | Heroku | Jhon | Planned: one pipeline with two apps, QA (`test`) and PROD (`main`) | Not created | Not created | Planned: on push, after CI | Blocked: it needs a card and admin access to the repository. [Details](platforms/heroku.md#a7-limits-risks-and-open-questions) |
-| Supabase (provisional) | Jhon | Planned: two projects (`qa`, `prod`) | n/a | n/a | Not created | It does not host the page; scope not confirmed by the instructor. [Details](platforms/supabase.md) |
+| Supabase | Jhon | Two projects: `cloud-practice-qa` and `cloud-practice-prod` | [QA API](https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info) (needs the publishable key) | [PROD API](https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info) (needs the publishable key) | No: the SQL is run by hand | Basic demo: a table with the version (QA `1.0.1`, PROD `1.0.0` on 2026-12-16). It does not host the page. [Details](platforms/supabase.md) |
 | WordPress (additional) | Joel | One environment (Railway project `WORDPRESS`) | n/a | https://wordpress-production-bd72c415.up.railway.app | No (Docker image, no repository) | Official `wordpress` image + Railway MySQL, a volume on each; port 80 |
 
 ## Variables

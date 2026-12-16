@@ -1,0 +1,20 @@
+== qa  2026-12-16T23:52:34Z
+GET /rest/v1/app_info
+[{"app":"cloud-platforms-practice","platform":"Supabase","environment":"qa","version":"1.0.0","updated_at":"2026-12-16T23:50:55.937065+00:00"}]
+HTTP 200
+PATCH /rest/v1/app_info  (must be refused)
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.app_info TO anon;","message":"permission denied for table app_info"}
+HTTP 401
+GET without a key
+{"message":"No API key found in request","hint":"No `apikey` request header or url param was found."}
+HTTP 401
+== prod  2026-12-16T23:52:36Z
+GET /rest/v1/app_info
+[{"app":"cloud-platforms-practice","platform":"Supabase","environment":"production","version":"1.0.0","updated_at":"2026-12-16T23:51:51.641616+00:00"}]
+HTTP 200
+PATCH /rest/v1/app_info  (must be refused)
+{"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.app_info TO anon;","message":"permission denied for table app_info"}
+HTTP 401
+GET without a key
+{"message":"No API key found in request","hint":"No `apikey` request header or url param was found."}
+HTTP 401
