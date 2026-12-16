@@ -11,7 +11,7 @@ Rules:
 | AWS Amplify Hosting | Pay per use (Amplify Hosting console in the AWS Academy Learner Lab) | No (lab credits) | Under USD 0.10 (estimate; the lab panel showed USD 0 used on 2026-12-13) | Under USD 0.10 (a site of a few hundred KB, a few one-minute builds at USD 0.01 per minute, almost no traffic) | Yes: builds and storage until the app is deleted | [Amplify Hosting pricing](https://aws.amazon.com/amplify/amplifyhosting/), 2026-12-13 |
 | AWS Elastic Beanstalk | | | | | | |
 | DigitalOcean App Platform | | | | | | |
-| Railway | | | | | | |
+| Railway | Trial (USD 5 credit, 30 days) | No | USD 0 | Not verified | Yes, until the project is deleted (or the trial ends) | [Pricing](https://railway.com/pricing), [Free trial](https://docs.railway.com/reference/pricing/free-trial), 2026-12-14 |
 | Vercel | | | | | | |
 | Netlify | | | | | | |
 | Heroku | | | | | | |
