@@ -30,7 +30,7 @@ Fill in one row per platform when its implementation is done.
 | Netlify | Steven | | | | | |
 | Heroku | Jhon | | | | | |
 | Supabase (provisional) | Jhon | Two projects (`qa`, `prod`) | n/a | n/a | | |
-| WordPress (additional) | Joel | One environment | | | | |
+| WordPress (additional) | Joel | One environment (Railway project `WORDPRESS`) | n/a | https://wordpress-production-bd72c415.up.railway.app | No (Docker image, no repository) | Official `wordpress` image + Railway MySQL, a volume on each; port 80 |
 
 ## Variables
 

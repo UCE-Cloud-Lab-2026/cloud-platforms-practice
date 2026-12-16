@@ -16,7 +16,7 @@ Rules:
 | Netlify | | | | | | |
 | Heroku | | | | | | |
 | Supabase | | | | | | |
-| WordPress | | | | | | |
+| WordPress | Railway Trial (USD 5 credit, 30 days), shared with the Railway row | No | USD 0 | Not verified (one environment) | Yes, two services and two volumes until the project is deleted | [Pricing](https://railway.com/pricing), 2026-12-15 |
 | **Total** | | | | | | |
 
 ## Clean-up after the evaluation
