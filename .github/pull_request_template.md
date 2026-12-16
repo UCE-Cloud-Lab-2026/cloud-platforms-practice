@@ -2,7 +2,10 @@
 
 <!-- One or two sentences. Link the issue: "Closes #12" (only on pull requests to dev). -->
 
-Issue: #
+Jira: GPW-
+Issue: Closes #
+
+<!-- Title format: "GPW-<number> | <what it does>". -->
 
 ## Type
 
