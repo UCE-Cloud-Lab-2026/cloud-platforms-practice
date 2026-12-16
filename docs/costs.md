@@ -8,7 +8,7 @@ Rules:
 
 | Platform | Plan used | Card on file? | Practice cost | Monthly cost QA + PROD | Keeps charging until deleted? | Source (link, date) |
 |---|---|---|---|---|---|---|
-| AWS Amplify Hosting | | | | | | |
+| AWS Amplify Hosting | Pay per use (Amplify Hosting console in the AWS Academy Learner Lab) | No (lab credits) | Under USD 0.10 (estimate; the lab panel showed USD 0 used on 2026-12-13) | Under USD 0.10 (a site of a few hundred KB, a few one-minute builds at USD 0.01 per minute, almost no traffic) | Yes: builds and storage until the app is deleted | [Amplify Hosting pricing](https://aws.amazon.com/amplify/amplifyhosting/), 2026-12-13 |
 | AWS Elastic Beanstalk | | | | | | |
 | DigitalOcean App Platform | | | | | | |
 | Railway | | | | | | |
