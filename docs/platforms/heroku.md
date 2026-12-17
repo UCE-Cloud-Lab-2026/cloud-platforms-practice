@@ -5,12 +5,12 @@
 | Owner | Jhon |
 | Cross-reviewer | Steven |
 | Research date | 2026-12-15 |
-| Status | Research done; the deployment waits for the two decisions in [A7](#a7-limits-risks-and-open-questions) |
+| Status | Research done; tested locally with the official builder ([Part B](#part-b--local-test-with-the-official-heroku-builder)); not deployed on Heroku, because it needs a card |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official Heroku pages, read on 2026-12-15. Part B will hold the evidence once the app is deployed. Sources are numbered and listed in [A8](#a8-references).
+**How to read this page.** Part A comes from the official Heroku pages, read on 2026-12-15. Part B is a local test, not a deployment. Sources are numbered and listed in [A8](#a8-references).
 
 ## Part A · Research (no repository needed)
 
@@ -106,36 +106,80 @@ All read on 2026-12-15.
 15. Custom domains: https://devcenter.heroku.com/articles/custom-domains
 16. HTTP routing: https://devcenter.heroku.com/articles/http-routing
 17. Automated Certificate Management: https://devcenter.heroku.com/articles/automated-certificate-management
+18. Heroku CNB builder images (read on 2026-12-16): https://github.com/heroku/cnb-builder-images
+19. Buildpacks and Heroku generations (read on 2026-12-16): https://devcenter.heroku.com/articles/buildpacks and https://devcenter.heroku.com/articles/generations
 
-## Part B · Implementation (needs the shared app)
+## Part B · Local test with the official Heroku builder
+
+**The app is not published on Heroku.** Every app needs an account with a card (A3), and the team did not use one. Instead, on 2026-12-16 the app was built and run on a computer with `heroku/builder:24`, the builder image that Heroku publishes for its Cloud Native Buildpacks [18]. Heroku maintains these buildpacks for all its generations; Fir uses only them, and Cedar also has the classic ones [19].
 
 ### B1. Result
-| Environment | Branch | URL | HTTPS | Auto-deploy |
+| Environment | Branch and commit | Address | Version | Auto-deploy |
 |---|---|---|---|---|
-| QA | `test` | | | |
-| PROD | `main` | | | |
+| QA | `test`, `b0ad5b0` | `http://127.0.0.1:5101` (local) | `1.0.0` | No |
+| PROD | `main`, `1afdc62` | `http://127.0.0.1:5102` (local) | `1.0.0` | No |
+
+The page shows the platform as "Heroku (local test)", so a screenshot cannot be taken for a real deployment.
+
+| Measured | QA | PROD |
+|---|---|---|
+| Node.js build step | 12.5 s | 13.0 s |
+| Complete build, with the download and the export of the images | 159 s | 175 s |
+| From the start of the container to the server ready | 1.0 s | 0.6 s |
+| Memory in use, with a limit of 512 MB | 44 MB | 44 MB |
+| `/health` | 200, `{"status":"ok"}` | 200, `{"status":"ok"}` |
+
+**These times are not comparable with the other platforms:** they depend on the computer, and there was no push, queue or network of Heroku.
 
 ### B2. Steps followed
-1.
-2.
+1. Export the code of each branch: `git archive origin/test` and `git archive origin/main`.
+2. Build each image with the `pack` tool and the builder of Heroku:
+
+   ```bash
+   pack build cloud-practice-heroku-qa --builder heroku/builder:24 \
+     --env APP_ENV=qa --env GIT_BRANCH=test --env COMMIT_SHA=<commit> \
+     --env "PLATFORM_NAME=Heroku (local test)"
+   ```
+
+3. Run it with the memory of a Basic dyno and the port in `PORT`, as Heroku does:
+
+   ```bash
+   docker run -d --memory 512m -e PORT=5101 -p 127.0.0.1:5101:5101 cloud-practice-heroku-qa
+   ```
+
+4. Repeat for PROD with `APP_ENV=production`, `GIT_BRANCH=main` and port 5102.
+
+What the test confirmed, without any configuration file:
+- The builder detected Node.js and chose version 26.15.0 from our range `>=22`.
+- It ran `npm ci`, then `npm run build`, and removed the development dependencies.
+- It set `npm start` as the web process, without a `Procfile`.
+- With QA stopped, PROD kept answering: they are two separate processes.
+
+What it does **not** prove: HTTPS, the public address, the deploy from GitHub, the pipeline, and the sleep of Eco dynos. Those facts come only from the documentation (Part A).
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
 |---|---|---|---|
 | `APP_ENV` | `qa` | `production` | No |
 | `GIT_BRANCH` | `test` | `main` | No |
-| `PLATFORM_NAME` | Not needed (detected from `DYNO`) | Not needed (detected from `DYNO`) | No |
-| `PORT` | Set by Heroku | Set by Heroku | No |
+| `COMMIT_SHA` | The commit of `test` | The commit of `main` | No |
+| `PLATFORM_NAME` | `Heroku (local test)` | `Heroku (local test)` | No |
+| `PORT` | 5101 | 5102 | No |
+
+On Heroku, `PLATFORM_NAME`, `COMMIT_SHA` and `PORT` would not be set by hand (A5).
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+Not applicable: there is no automatic deployment to measure.
 
 ### B5. Evidence
-Files in `evidence/<platform>/` (see `evidence/README.md`).
+In [`evidence/heroku/`](../../evidence/heroku/):
+- `local-qa-home-20261216.png` and `local-prod-home-20261216.png`: the page in each environment;
+- `local-qa-build-log-20261216.txt` and `local-prod-build-log-20261216.txt`: the logs of the builder;
+- `local-run-20261216.txt`: `/health`, `/api/info`, the memory and the test with QA stopped.
 
 ### B6. Cost and clean-up
-- Cost during the practice:
-- Resources to delete or stop after the evaluation, and how:
+- Cost during the practice: USD 0. No account, card or cloud resource was used.
+- Clean-up: delete the two local containers and their images. There is nothing to delete on Heroku.
 
 ### B7. Cross-review
 Reviewer, date and comments.

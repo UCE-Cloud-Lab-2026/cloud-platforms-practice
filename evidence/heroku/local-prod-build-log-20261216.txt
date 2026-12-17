@@ -1,0 +1,78 @@
+===> ANALYZING
+Image with name "cloud-practice-heroku-prod" not found
+===> DETECTING
+1 of 3 buildpacks participating
+heroku/nodejs 5.9.4
+===> RESTORING
+===> BUILDING
+
+## Heroku Node.js
+
+- Checking Node.js version
+  - Detected Node.js version range: `>=22`
+  - Resolved Node.js version: `26.15.0`
+- Installing Node.js distribution
+  - GET https://nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-x64.tar.gz ......... (6.0s)
+  - Validating ... (< 0.1s)
+  - Extracting ..... (2.5s)
+  - Verifying checksum
+  - Extracting Node.js `26.15.0 (linux-amd64)`
+  - Installing Node.js `26.15.0 (linux-amd64)` ... (< 0.1s)
+- Determining npm package information
+  - No npm version requested
+  - Using bundled npm version `11.21.3`
+- Installing node modules
+  - Using npm version `11.21.3`
+  - Creating npm cache
+  - Configuring npm cache directory
+  - Disabling npm audit and fund notices
+  - Running `npm ci "--include=dev"`
+
+
+      added 65 packages in 2s
+
+  - Done (1.8s)
+- Running scripts
+  - Running `npm run build`
+
+
+      > cloud-platforms-practice@1.0.0 build
+      > node scripts/build-info.js
+
+      build-info.json written: Heroku (local test) / production / v1.0.0 / 1afdc62
+
+  - Done (0.2s)
+- Pruning dev dependencies
+  - Running `npm prune "--omit=dev" "--include=prod"`
+
+
+      up to date in 615ms
+
+  - Done (0.7s)
+- Configuring default processes
+  - Adding default web process for `npm start`
+- Removing non-deterministic build artifacts before export
+  - Nothing to cleanup
+- Done (finished in 13.0s)
+===> EXPORTING
+Adding layer 'heroku/nodejs:available_parallelism'
+Adding layer 'heroku/nodejs:dist'
+Adding layer 'heroku/nodejs:npm_runtime_config'
+Adding layer 'heroku/nodejs:web_env'
+Adding layer 'heroku/nodejs:z_node_module_bins'
+Adding layer 'buildpacksio/lifecycle:launch.sbom'
+Added 1/1 app layer(s)
+Adding layer 'buildpacksio/lifecycle:launcher'
+Adding layer 'buildpacksio/lifecycle:config'
+Adding layer 'buildpacksio/lifecycle:process-types'
+Adding label 'io.buildpacks.lifecycle.metadata'
+Adding label 'io.buildpacks.build.metadata'
+Adding label 'io.buildpacks.project.metadata'
+Adding label 'io.buildpacks.exec-env'
+Setting default process type 'web'
+Saving cloud-practice-heroku-prod...
+*** Images (9d15186f4593):
+      cloud-practice-heroku-prod
+Adding cache layer 'heroku/nodejs:dist'
+Adding cache layer 'heroku/nodejs:npm_cache'
+Successfully built image 'cloud-practice-heroku-prod'
