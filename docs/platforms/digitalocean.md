@@ -6,7 +6,7 @@
 | Cross-reviewer | Jhon |
 | Research date | 2026-12-14 |
 | Implementation date | 2026-12-16 |
-| Status | Deployed to QA and PROD; `1.0.0` promotion recorded on 2026-12-16; `1.0.1` update pending |
+| Status | Deployed to QA and PROD; update test (`1.0.0` and `1.0.1`) done on 2026-12-16 |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -135,8 +135,8 @@ Times are Ecuador time (UTC-5), 2026-12-16. The merge times come from GitHub; th
 |---|---|---|---|
 | `1.0.0` promoted to `test` (#25) | 18:16:00 | Deployment of `b0ad5b0` started 18:16:03, build 46 s, new container listening 18:17:12; first check showing `1.0.0` at 18:17:26 (about 1 min 26 s after the merge) | still `0.1.0` (expected) |
 | `1.0.0` promoted to `main` (#30) | 18:53:15 | stays `1.0.0` / `b0ad5b0` | Deployment of `1afdc62` started 18:53:18, build 47 s, new container listening 18:54:25 (about 1 min 10 s after the merge); `/build-info.json` checked at 19:05: `1.0.0`, `production`, `main`, `1afdc62` |
-| `1.0.1` promoted to `test` | | | still `1.0.0` (expected) |
-| `1.0.1` promoted to `main` | | | |
+| `1.0.1` promoted to `test` (#38) | 20:26:44 | Deployment of `0468ccc` started 20:26:47, build 41 s, new container listening 20:27:46 (about 1 min 2 s after the merge) | still `1.0.0` / `1afdc62`, checked at 20:36:10 (expected) |
+| `1.0.1` promoted to `main` (#39) | 20:41:28 | stays `1.0.1` / `0468ccc` | Deployment of `1be052d` started 20:41:30, build 35 s, new container listening 20:42:22 (about 54 s after the merge); first 12-second check showing `1.0.1` at 20:42:25 |
 
 ### B5. Evidence
 Files in [`evidence/digitalocean/`](../../evidence/digitalocean/), taken on 2026-12-16:
@@ -147,7 +147,7 @@ Files in [`evidence/digitalocean/`](../../evidence/digitalocean/), taken on 2026
 | 2 | Branch settings (Source: branch, Autodeploy) | `qa-branch-settings-20261216.png` | `prod-branch-settings-20261216.png` |
 | 3 | Build log | `qa-build-log-20261216.png` | `prod-build-log-20261216.png` |
 | 4 | Update test, `1.0.0` promotion (deployment page with start time and deploy log) | `qa-update-1.0.0-20261216.png` | `prod-update-1.0.0-20261216.png` |
-| 4b | Update test `1.0.1` | Pending | Pending |
+| 4b | Update test, `1.0.1` promotion | `qa-update-1.0.1-20261216.png` | `prod-update-1.0.1-20261216.png` |
 | 5 | `/build-info.json` | `qa-build-info-20261216.png` | `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up

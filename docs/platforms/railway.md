@@ -5,7 +5,7 @@
 | Owner | Joel |
 | Cross-reviewer | Jhon |
 | Research date | 2026-12-14 |
-| Status | QA and PROD deployed on 2026-12-15; `1.0.0` promotion recorded on 2026-12-16; `1.0.1` update pending |
+| Status | QA and PROD deployed on 2026-12-15; update test (`1.0.0` and `1.0.1`) done on 2026-12-16 |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -126,8 +126,8 @@ Times are Ecuador time (UTC-5), 2026-12-16. The merge and CI times come from Git
 |---|---|---|---|
 | `1.0.0` promoted to `test` (#25) | 18:16:00 | CI on `test` passed 18:16:24, build of `b0ad5b0` at 18:16:46; first check showing `1.0.0` at 18:16:58 (about 58 s after the merge). Railway posted the GitHub deployment status at 18:17:08 | still `0.1.0` (expected) |
 | `1.0.0` promoted to `main` (#30) | 18:53:15 | stays `1.0.0` / `b0ad5b0` | Deployment of `1afdc62` queued 18:53:20 (waiting for CI), CI on `main` passed 18:53:43, build at 18:54:09, deployment `success` at 18:54:26 (about 1 min 11 s after the merge); `/build-info.json` checked at 19:05: `1.0.0`, `production`, `main`, `1afdc62` |
-| `1.0.1` promoted to `test` | | | still `1.0.0` (expected) |
-| `1.0.1` promoted to `main` | | | |
+| `1.0.1` promoted to `test` (#38) | 20:26:44 | Deployment of `0468ccc` queued 20:26:50 (waiting for CI), CI on `test` passed 20:27:09, build at 20:27:22, deployment `success` at 20:27:36 (about 52 s after the merge) | still `1.0.0` / `1afdc62`, checked at 20:36:10 (expected) |
+| `1.0.1` promoted to `main` (#39) | 20:41:28 | stays `1.0.1` / `0468ccc` | Deployment of `1be052d` queued 20:41:33 (waiting for CI), CI on `main` passed 20:42:13, build at 20:42:27, first 12-second check showing `1.0.1` at 20:42:37 (about 1 min 9 s after the merge), deployment `success` posted at 20:42:41 |
 
 ### B5. Evidence
 Files in [`evidence/railway/`](../../evidence/railway/), taken on 2026-12-15:
@@ -138,7 +138,7 @@ Files in [`evidence/railway/`](../../evidence/railway/), taken on 2026-12-15:
 | 2 | Branch settings | `qa-branch-settings-20261215.png` | `prod-branch-settings-20261215.png` |
 | 3 | Build log | `qa-build-log-20261215.png` | `prod-build-log-20261215.png` |
 | 4 | Update test, `1.0.0` promotion (GitHub deployments of the environment, taken on 2026-12-16) | `qa-update-1.0.0-20261216.png` | `prod-update-1.0.0-20261216.png` |
-| 4b | Update test `1.0.1` | Pending | Pending |
+| 4b | Update test, `1.0.1` promotion | `qa-update-1.0.1-20261216.png` | `prod-update-1.0.1-20261216.png` |
 | 5 | `/api/info` | `qa-api-info-20261215.png` | `prod-api-info-20261215.png` |
 
 ### B6. Cost and clean-up
