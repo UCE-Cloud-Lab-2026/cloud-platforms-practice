@@ -5,12 +5,12 @@
 | Owner | Steven |
 | Cross-reviewer | Julián |
 | Research date | 2026-12-15 |
-| Status | Deployed to QA and PROD (2026-12-16); the update test 1.0.0 → 1.0.1 is pending |
+| Status | Deployed to QA and PROD (2026-12-16); update test 1.0.0 → 1.0.1 done (2026-12-17) |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
 
-**How to read this page.** Part A comes from the official Vercel documentation, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done; the update test, which waits for the promotions, is marked *Pending*.
+**How to read this page.** Part A comes from the official Vercel documentation, read on 2026-12-15. Sources are numbered and listed in [A8](#a8-references). Part B records what was done.
 
 ## Part A · Research (no repository needed)
 
@@ -112,9 +112,10 @@ Both pages show "Static hosting": Vercel serves `public/` from its CDN and runs 
 |---|---|---|---|
 | 1.0.0 promoted (merge of #25 into `test`, 2026-12-16 23:15:59 UTC) | `b0ad5b0` | Ready at 23:16:09 UTC, built by the Git integration with no manual step | Not changed |
 | 1.0.0 promoted (merge of #30 into `main`, 2026-12-16 23:53:14 UTC) | `1afdc62` | Not changed | Live at 23:53:23 UTC, built by the Git integration with no manual step |
-| 1.0.1 promoted | *Pending* | *Pending* | *Pending* |
+| 1.0.1 promoted (merge of #38 into `test`, 2026-12-17 01:26:44 UTC) | `0468ccc` | Ready at 01:26:53 UTC, built by the Git integration with no manual step | Not changed (still `1.0.0`) |
+| 1.0.1 promoted (merge of #39 into `main`, 2026-12-17 01:41:27 UTC) | `1be052d` | Not changed | Ready at 01:41:35 UTC, built by the Git integration with no manual step |
 
-Checked with `/build-info.json` on 2026-12-17: QA shows `1.0.0`, `qa`, `b0ad5b0` and PROD shows `1.0.0`, `production`, `1afdc62`. QA changed while PROD stayed on the old commit until its own promotion.
+Checked with `/build-info.json` on 2026-12-17: QA shows `1.0.0`, `qa`, `b0ad5b0` and PROD shows `1.0.0`, `production`, `1afdc62`. QA changed while PROD stayed on the old commit until its own promotion. After the `1.0.1` promotions, QA shows `1.0.1`, `qa`, `0468ccc` and PROD shows `1.0.1`, `production`, `1be052d` (checked on 2026-12-17). The times come from the deployment log of the platform.
 
 ### B5. Evidence
 Files in `evidence/vercel/` (see `evidence/README.md`); the URL is written above each screenshot.
@@ -123,7 +124,7 @@ Files in `evidence/vercel/` (see `evidence/README.md`); the URL is written above
 |---|---|
 | 1 | `qa-home-20261216.png`, `prod-home-20261216.png` |
 | 2, 3 | `deployments-20261216.png`: Preview from `test` and Production from `main`, both Ready |
-| 4 | *Pending* (update test) |
+| 4 | The B4 table, from the deployment log of the platform and `/build-info.json` |
 | 5 | `qa-build-info-20261216.png`, `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up
