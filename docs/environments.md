@@ -28,8 +28,8 @@ Fill in one row per platform when its implementation is done.
 | Railway | Joel | One project, two environments (`qa`, `production`), each tracking its branch | https://cloud-platforms-practice-qa.up.railway.app | https://cloud-platforms-practice-production.up.railway.app | Yes, on push after CI passes (Wait for CI) | `PLATFORM_NAME` not needed; Railpack, `npm start`, port 8080 |
 | Vercel | Steven | Production branch `main`; QA = Preview deployments of `test` with `APP_ENV=qa` scoped to that branch | https://cloud-platforms-practice-git-test-steven-morales.vercel.app | https://cloud-platforms-practice.vercel.app | Yes | Hobby plan; static from `public/` |
 | Netlify | Steven | | | | | |
-| Heroku | Jhon | | | | | |
-| Supabase (provisional) | Jhon | Two projects (`qa`, `prod`) | n/a | n/a | | |
+| Heroku | Jhon | Planned: one pipeline with two apps, QA (`test`) and PROD (`main`) | Not created | Not created | Planned: on push, after CI | Blocked: it needs a card and admin access to the repository. [Details](platforms/heroku.md#a7-limits-risks-and-open-questions) |
+| Supabase | Jhon | Two projects: `cloud-practice-qa` and `cloud-practice-prod` | [QA API](https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info) (needs the publishable key) | [PROD API](https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info) (needs the publishable key) | No: the SQL is run by hand | Basic demo: a table with the version (`1.0.1` in both on 2026-12-16). It does not host the page. [Details](platforms/supabase.md) |
 | WordPress (additional) | Joel | One environment (Railway project `WORDPRESS`) | n/a | https://wordpress-production-bd72c415.up.railway.app | No (Docker image, no repository) | Official `wordpress` image + Railway MySQL, a volume on each; port 80 |
 
 ## Variables
