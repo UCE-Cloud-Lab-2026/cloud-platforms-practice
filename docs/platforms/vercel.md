@@ -34,7 +34,7 @@
   - Sign-up with GitHub on the Hobby plan; no card is asked. The sign-up offers a Pro trial by default ("commercial projects"); **personal projects** must be chosen to stay on Hobby (checked on 2026-12-15).
   - Student benefit: *Not verified*.
 - **GitHub permissions it asks for:**
-  - Vercel imports a repository through the **Vercel GitHub App**, which needs read and write access to checks, code, commit statuses, deployments, issues, pull requests, repository hooks and workflows (shown by GitHub on 2026-12-15).
+  - Vercel imports a repository through the **Vercel GitHub App**, which asks for read access to actions, members and metadata, and read and write access to administration, checks, code, commit statuses, deployments, issues, pull requests, repository hooks and workflows, limited to the repositories it is installed on (shown by GitHub on 2026-12-15 and again on 2026-12-17). It also asks each user for read access to their e-mail address.
   - On an organization, a member who is not an owner can only **request** the app. Checked on 2026-12-15: the request for `UCE-Cloud-Lab-2026`, limited to this repository, needs an organization owner (Julián) to approve it.
 - **Restrictions on private repositories or team members:** on Hobby, a project belongs to one person; team collaboration needs Pro [2]. This repository is public, so contributors do not need Vercel seats.
 
@@ -99,6 +99,7 @@ Both pages show "Static hosting": Vercel serves `public/` from its CDN and runs 
 5. Added `APP_ENV=production` (Production) and `APP_ENV=qa` (Preview, branch `test` only).
 6. Deployment Protection: the default Vercel Authentication protected every URL except the production domains, so the QA branch URL asked for a Vercel login. It was turned off for this project, so the QA URL is public like the PROD one.
 7. Opened both URLs and `/build-info.json`, and saved the evidence.
+8. 2026-12-17: added an **Ignored Build Step** (Project Settings → Git), so only `test` and `main` build: `if [ "$VERCEL_GIT_COMMIT_REF" = "main" ] || [ "$VERCEL_GIT_COMMIT_REF" = "test" ]; then exit 1; else exit 0; fi`. Before it, every push to `dev` or a feature branch also made a preview.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
@@ -107,7 +108,13 @@ Both pages show "Static hosting": Vercel serves `public/` from its CDN and runs 
 | `PLATFORM_NAME` | Not needed (`VERCEL` is detected) | Not needed | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-*Pending*: it runs after the promotions of 1.0.0 and 1.0.1 to `test` and `main`.
+| Step | Commit | QA (`test`) | PROD (`main`) |
+|---|---|---|---|
+| 1.0.0 promoted (merge of #25 into `test`, 2026-12-16 23:15:59 UTC) | `b0ad5b0` | Ready at 23:16:09 UTC, built by the Git integration with no manual step | Not changed |
+| 1.0.0 promoted (merge of #30 into `main`, 2026-12-16 23:53:14 UTC) | `1afdc62` | Not changed | Live at 23:53:23 UTC, built by the Git integration with no manual step |
+| 1.0.1 promoted | *Pending* | *Pending* | *Pending* |
+
+Checked with `/build-info.json` on 2026-12-17: QA shows `1.0.0`, `qa`, `b0ad5b0` and PROD shows `1.0.0`, `production`, `1afdc62`. QA changed while PROD stayed on the old commit until its own promotion.
 
 ### B5. Evidence
 Files in `evidence/vercel/` (see `evidence/README.md`); the URL is written above each screenshot.
@@ -124,4 +131,7 @@ Files in `evidence/vercel/` (see `evidence/README.md`); the URL is written above
 - After the evaluation: delete the Vercel project (Settings → Advanced → Delete Project) and remove the repository from the Vercel GitHub App.
 
 ### B7. Cross-review
-Reviewer, date and comments.
+| Reviewer | Date | Result |
+|---|---|---|
+| Julián | 2026-12-16 | Approved Part A. Asked for the exact GitHub permissions in A3, an Ignored Build Step so only `test` and `main` build, Deployment Protection off for the QA URL, and a merge of `dev` when `docs/costs.md` conflicts. All done (A3, B2, merge of `dev` on 2026-12-17). |
+| Joel | 2026-12-16 | Approved after checking both URLs, `build-info.json`, the tables and the evidence. |
