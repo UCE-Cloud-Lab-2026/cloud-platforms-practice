@@ -32,5 +32,5 @@ Delete the resources that charge by the hour first: Elastic Beanstalk and Digita
 | WordPress | Railway project `WORDPRESS`: two services and two volumes | Joel | Pending | |
 | Vercel | Project `cloud-platforms-practice` | Steven | Pending | |
 | Netlify | Project `cloud-platforms-practice` | Steven | Pending | |
-| Heroku | Nothing created | Jhon | Not applicable | |
+| Heroku | Nothing created on Heroku; two local images | Jhon | Not applicable | |
 | Supabase | Projects `cloud-practice-qa` and `cloud-practice-prod` | Jhon | Pending | |
