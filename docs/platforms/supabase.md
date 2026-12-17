@@ -5,7 +5,7 @@
 | Owner | Jhon |
 | Cross-reviewer | Steven |
 | Research date | 2026-12-16 |
-| Status | Research done; basic demo running in QA and PROD ([Part B](#part-b--implementation-two-databases-qa-and-prod)); the update of PROD to `1.0.1` is pending |
+| Status | Research done; basic demo running in QA and PROD ([Part B](#part-b--implementation-two-databases-qa-and-prod)) |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -115,7 +115,7 @@ Supabase cannot show the Hello World page (A1), so the demo is the basic thing i
 | Environment | Project | API URL | Version | Connected branch |
 |---|---|---|---|---|
 | QA | `cloud-practice-qa` | `https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info` | `1.0.1` | None (see B2) |
-| PROD | `cloud-practice-prod` | `https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info` | `1.0.0` | None (see B2) |
+| PROD | `cloud-practice-prod` | `https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info` | `1.0.1` | None (see B2) |
 
 Both projects are in the organization `cloud-practice`, on the Free plan, in the region group Americas. The API answers only to a request with the publishable key of the project, so the URL alone returns 401 in a browser. The key is in the dashboard: Settings → API Keys.
 
@@ -135,16 +135,16 @@ Both projects are in the organization `cloud-practice`, on the Free plan, in the
 None. The app does not use Supabase, and there are no GitHub Secrets for it.
 
 ### B4. Update test (1.0.0 → 1.0.1)
-[`20261216235300_release_1_0_1.sql`](../../supabase/migrations/20261216235300_release_1_0_1.sql) was run only in QA:
+[`20261216235300_release_1_0_1.sql`](../../supabase/migrations/20261216235300_release_1_0_1.sql) was run first in QA and, after checking it, in PROD:
 
 | Check through the REST API (UTC) | QA | PROD |
 |---|---|---|
 | 23:52, before | `1.0.0` | `1.0.0` |
 | 23:53, after the change in QA | `1.0.1` | `1.0.0` |
+| 23:59, after the change in PROD (made at 23:57) | `1.0.1` | `1.0.1` |
 
 - A change in QA does not touch PROD, because they are two databases.
 - The time is not comparable with the other platforms: there is no build and no Git trigger.
-- Pending: run the same file in PROD.
 
 **Security check:** with the publishable key, reading returns 200 and changing the version returns 401 (`permission denied for table app_info`). The role of that key has only the `SELECT` grant.
 
@@ -152,7 +152,7 @@ None. The app does not use Supabase, and there are no GitHub Secrets for it.
 In [`evidence/supabase/`](../../evidence/supabase/):
 - `qa-create-table-20261216.png` and `prod-create-table-20261216.png`: the table created in each project;
 - `qa-update-1.0.1-20261216.png`: the new version in QA;
-- `rest-api-before-update-20261216.txt` and `rest-api-qa-updated-20261216.txt`: the answers of the API, including the refused change.
+- `rest-api-before-update-20261216.txt`, `rest-api-qa-updated-20261216.txt` and `rest-api-prod-updated-20261216.txt`: the answers of the API, including the refused change.
 
 ### B6. Cost and clean-up
 - Cost during the practice: USD 0.
