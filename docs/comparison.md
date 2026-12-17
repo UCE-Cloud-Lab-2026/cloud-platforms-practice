@@ -2,7 +2,7 @@
 
 Same criteria for every platform. The data comes from the page of each platform in [`docs/platforms/`](platforms/), where every price and limit has its official link and the date it was read. An empty cell needs a reason ("not applicable", "not verified").
 
-State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA). Six platforms run the app in QA and PROD. Supabase runs a small database demo in QA and PROD, because it cannot host the page. Heroku was only researched.
+State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA) and `main` (PROD). Six platforms run the app in QA and PROD. Supabase runs a small database demo in QA and PROD, because it cannot host the page. Heroku was only researched.
 
 ## How to read it
 
@@ -53,6 +53,7 @@ Time from the merge into `test` to the new version in QA, measured by Julián on
 
 - It is one measurement for each platform, so it shows the order of magnitude, not an average.
 - During the test every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
+- `main` was promoted at 18:53:15 (#30). At 18:59 the six PRODs showed `1.0.0` and commit `1afdc62`. The servers had started at 18:54:19 (Railway), 18:54:25 (DigitalOcean) and 18:55:32 (Elastic Beanstalk).
 - The test of `1.0.1` is pending; each owner records it in section B4 of their page.
 
 Sources and dates of the costs: [costs.md](costs.md).
