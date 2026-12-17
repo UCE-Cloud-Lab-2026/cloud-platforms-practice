@@ -26,7 +26,7 @@ Fill in one row per platform when its implementation is done.
 | AWS Elastic Beanstalk | Julián | | | | | |
 | DigitalOcean App Platform | Joel | Two apps (`cloud-practice-qa`, `cloud-practice-prod`), each tracking its own branch | https://cloud-practice-qa-uaj32.ondigitalocean.app | https://cloud-practice-prod-q2s6h.ondigitalocean.app | On push to `test` / `main` | Health check on `/health`; details in [digitalocean.md](platforms/digitalocean.md) |
 | Railway | Joel | One project, two environments (`qa`, `production`), each tracking its branch | https://cloud-platforms-practice-qa.up.railway.app | https://cloud-platforms-practice-production.up.railway.app | Yes, on push after CI passes (Wait for CI) | `PLATFORM_NAME` not needed; Railpack, `npm start`, port 8080 |
-| Vercel | Steven | | | | | |
+| Vercel | Steven | Production branch `main`; QA = Preview deployments of `test` with `APP_ENV=qa` scoped to that branch | https://cloud-platforms-practice-git-test-steven-morales.vercel.app | https://cloud-platforms-practice.vercel.app | Yes | Hobby plan; static from `public/` |
 | Netlify | Steven | | | | | |
 | Heroku | Jhon | | | | | |
 | Supabase (provisional) | Jhon | Two projects (`qa`, `prod`) | n/a | n/a | | |

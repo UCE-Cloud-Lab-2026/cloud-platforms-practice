@@ -12,7 +12,7 @@ Rules:
 | AWS Elastic Beanstalk | | | | | | |
 | DigitalOcean App Platform | Shared container USD 5.00/month, 1 per app | Yes (Joel's own account) | About USD 0.33 per day; may be covered by the USD 5 sign-up credit (not verified) | USD 10.00 | Yes, until each app is destroyed | [pricing](https://docs.digitalocean.com/products/app-platform/details/pricing/), 2026-12-14 |
 | Railway | Trial (USD 5 credit, 30 days) | No | USD 0 | Not verified | Yes, until the project is deleted (or the trial ends) | [Pricing](https://railway.com/pricing), [Free trial](https://docs.railway.com/reference/pricing/free-trial), 2026-12-14 |
-| Vercel | | | | | | |
+| Vercel | Hobby | No | USD 0 | USD 0 within the Hobby limits | No | [Vercel pricing](https://vercel.com/pricing), 2026-12-15 |
 | Netlify | | | | | | |
 | Heroku | None yet; planned: Basic, one dyno per environment | Required; none entered yet | USD 0 (nothing created) | USD 14 (2 × USD 7); USD 5 with Eco, which sleeps | Yes, until both apps are deleted or scaled to zero | [Pricing](https://www.heroku.com/pricing/), [Usage and billing](https://devcenter.heroku.com/articles/usage-and-billing), 2026-12-15 |
 | Supabase | | | | | | |
