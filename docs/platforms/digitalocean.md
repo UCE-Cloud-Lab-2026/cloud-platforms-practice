@@ -6,7 +6,7 @@
 | Cross-reviewer | Jhon |
 | Research date | 2026-12-14 |
 | Implementation date | 2026-12-16 |
-| Status | Deployed to QA and PROD; update test pending |
+| Status | Deployed to QA and PROD; `1.0.0` promotion recorded on 2026-12-16; `1.0.1` update pending |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -129,11 +129,12 @@ All are set on the web service component, with the scope "Run and build time".
 | `PORT` | Set by App Platform (8080) | Set by App Platform (8080) | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-Pending: `test` and `main` are still on `0.1.0`. After each promotion, record the time of the merge, the time the new version appears in QA and in PROD, and the evidence file names.
+Times are Ecuador time (UTC-5), 2026-12-16. The merge times come from GitHub; the start, build and "listening" times come from each deployment's page in the App Platform console (Activity → deployment → Deploy logs); the QA "first check" is Julián's 15-second check recorded in #30. In both apps the deployment starts as soon as the commit reaches the branch: App Platform does not wait for the GitHub Actions CI.
 
 | Step | Merge time | Version visible in QA | Version visible in PROD |
 |---|---|---|---|
-| `1.0.0` promoted | | | |
+| `1.0.0` promoted to `test` (#25) | 18:16:00 | Deployment of `b0ad5b0` started 18:16:03, build 46 s, new container listening 18:17:12; first check showing `1.0.0` at 18:17:26 (about 1 min 26 s after the merge) | still `0.1.0` (expected) |
+| `1.0.0` promoted to `main` (#30) | 18:53:15 | stays `1.0.0` / `b0ad5b0` | Deployment of `1afdc62` started 18:53:18, build 47 s, new container listening 18:54:25 (about 1 min 10 s after the merge); `/build-info.json` checked at 19:05: `1.0.0`, `production`, `main`, `1afdc62` |
 | `1.0.1` promoted to `test` | | | still `1.0.0` (expected) |
 | `1.0.1` promoted to `main` | | | |
 
@@ -145,7 +146,8 @@ Files in [`evidence/digitalocean/`](../../evidence/digitalocean/), taken on 2026
 | 1 | Page at its public URL | `qa-home-20261216.png` | `prod-home-20261216.png` |
 | 2 | Branch settings (Source: branch, Autodeploy) | `qa-branch-settings-20261216.png` | `prod-branch-settings-20261216.png` |
 | 3 | Build log | `qa-build-log-20261216.png` | `prod-build-log-20261216.png` |
-| 4 | Update test `1.0.1` | Pending | Pending |
+| 4 | Update test, `1.0.0` promotion (deployment page with start time and deploy log) | `qa-update-1.0.0-20261216.png` | `prod-update-1.0.0-20261216.png` |
+| 4b | Update test `1.0.1` | Pending | Pending |
 | 5 | `/build-info.json` | `qa-build-info-20261216.png` | `prod-build-info-20261216.png` |
 
 ### B6. Cost and clean-up
