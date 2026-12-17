@@ -1,0 +1,10 @@
+{
+  "app": "cloud-platforms-practice",
+  "version": "0.1.0",
+  "platform": "AWS Amplify",
+  "environment": "production",
+  "branch": "main",
+  "commit": "5f9e0cfa6506b42f3dfa63cd7c72a2dc2f707c80",
+  "shortCommit": "5f9e0cf",
+  "buildTime": "2026-12-14T03:28:35.054Z"
+}
