@@ -5,7 +5,7 @@
 | Owner | Julián |
 | Jira | GPW-181 |
 | Files | `.platform/sync/eb-sync.sh`, `.platform/hooks/postdeploy/50_ebsync.sh` (read only by Elastic Beanstalk) |
-| Status | Code under review; tested from AWS CloudShell on 2026-12-13; not active on the instances yet |
+| Status | Active on QA (since 2026-12-16 23:19Z) and PROD (since 23:55Z); it deployed 1.0.1 to both with no manual step ([B4](elastic-beanstalk.md#b4-update-test-100--101)) |
 
 ## What it is
 
@@ -106,7 +106,7 @@ Result: the first 22 passed in AWS CloudShell (Node 24) and in the CI. After the
 | Wrong pair (`test` with `APP_ENV=production`) | Refused, exit code 1 |
 | Forced real run on QA (`FORCE=1`) | Uploaded, created `test-5f9e0cf-20261214033040`, updated QA (Elastic Beanstalk events 03:30:45 → 03:31:06 UTC), `/health` ok, commit matched; 30 seconds in total |
 
-Still to test on the instances after the review: the install hook, the timer, the `ebsync` user, the instance check, and the update test `1.0.0` → `1.0.1`.
+Tested on the instances on 2026-12-16: the install hook (`ebsync: installed for branch …` in `eb-hooks.log`), the timer (CloudTrail shows each instance's read calls about every 2 minutes), and the update test `1.0.0` → `1.0.1`. In that test the agent waited for CI, deployed QA at 01:27:46Z and PROD at 01:43:43Z (CloudTrail shows both calls made by the environments' own instances), and both were verified `Green` with the right commit ([B4](elastic-beanstalk.md#b4-update-test-100--101)).
 
 ## How to check it on an instance
 

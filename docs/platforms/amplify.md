@@ -5,7 +5,7 @@
 | Owner | Julián |
 | Cross-reviewer | Joel |
 | Research date | 2026-12-13 |
-| Status | Implementation in progress |
+| Status | Done: QA and PROD deployed; update test 1.0.0 → 1.0.1 passed on 2026-12-16 (B4) |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -257,7 +257,18 @@ Amplify keeps serving both URLs when the lab session is stopped (static files on
 The platform, branch and commit come from the build variables Amplify sets (`AWS_APP_ID`, `AWS_BRANCH`, `AWS_COMMIT_ID`), which the app already reads. They were confirmed in the result: `platform: AWS Amplify`, `branch: test` / `main`, `commit: 5f9e0cf…`.
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+No step was done by hand: each promotion started an Amplify job through the Git webhook. Times are in Ecuador time (UTC-5) on 2026-12-16. "Seen" is the first check of a monitor that read `/build-info.json` of the twelve environments in rounds of about 25 seconds.
+
+| Step | Merge | Amplify job (UTC) | Seen on the page | Time |
+|---|---|---|---|---|
+| 1.0.0 to QA (#25) | 18:16:00 | `test` job 2, `b0ad5b0`, 23:16:03 → 23:17:02 | 18:17:26 | 1 min 26 s |
+| 1.0.0 to PROD (#30) | 18:53:15 | `main` job 3, `1afdc62`, 23:53:18 → 23:54:18 | 18:54:32 | 1 min 17 s |
+| 1.0.1 to QA (#38) | 20:26:44 | `test` job 3, `0468ccc`, 01:26:47 → 01:28:05 | 20:28:24 | 1 min 40 s |
+| 1.0.1 to PROD (#39) | 20:41:28 | `main` job 4, `1be052d`, 01:41:30 → 01:42:56 | 20:42:59 | 1 min 31 s |
+
+- The job starts 2–3 seconds after the merge; the build and the deployment take about 1.5 minutes.
+- While QA showed `1.0.1` (from 20:28:24), PROD kept `1.0.0` until the promotion to `main` at 20:41:28.
+- Amplify does not wait for the GitHub checks: it builds as soon as the branch changes. Here that is safe, because `test` and `main` change only through pull requests whose checks already passed.
 
 ### B5. Evidence
 Files in `evidence/amplify/`:
@@ -270,6 +281,9 @@ Files in `evidence/amplify/`:
 | `console-branches-20261213.png` | Both branches with a successful deployment |
 | `qa-home-address-bar-20261215.png` | QA page in a browser window with the address bar: `https://test.dtxz8fuo44vmc.amplifyapp.com`, AWS Amplify, `QA · qa`, branch `test`, `v0.1.0`, commit `5f9e0cf` |
 | `prod-home-address-bar-20261215.png` | PROD page with the address bar: `https://main.dtxz8fuo44vmc.amplifyapp.com`, `PROD · production`, branch `main`, same commit |
+| `qa-home-1.0.1-20261216.jpg` | QA page at 20:31: `v1.0.1`, commit `0468ccc`, branch `test` |
+| `prod-home-1.0.0-during-qa-1.0.1-20261216.jpg` | PROD page at the same time: still `v1.0.0`, commit `1afdc62` |
+| `jobs-test-auto-20261216.png` | `aws amplify list-jobs` for `test` and `main`: one job per promotion, each with its commit |
 
 The 2026-12-13 page captures were taken without the address bar; the 2026-12-15 captures show it (clean browser profile, no personal data).
 
