@@ -77,6 +77,7 @@ For this practice **Basic is cheaper and does not sleep**, if both apps are dele
 ### A7. Limits, risks and open questions
 - **Sleep or pause when idle:** Eco sleeps after 30 minutes without traffic and wakes "after a short delay" with the next request. If the 1000 hours run out, every Eco app of the account sleeps until the next month [4]. Basic does not sleep [1].
 - **Build minutes, bandwidth, credits:** no monthly quota of build minutes found. A build can take up to 25 minutes, and bandwidth has a soft limit of 2 TB per app per month [12].
+- **Node.js version:** in the local test the builder took 26.15.0 from our range `>=22`, but the CI checks only Node.js 22 and 24. A real deployment could also get a version that the CI has not checked. Changing `engines` is a decision of the team.
 - **What could block the demo:**
   - **The card.** Nothing can be created without one, and our [rules](../../CONTRIBUTING.md#8-avoid-unnecessary-costs) ask for the agreement of the team before entering it.
   - **Admin access.** The owner of this task does not have it on the repository.
@@ -132,11 +133,17 @@ The page shows the platform as "Heroku (local test)", so a screenshot cannot be 
 **These times are not comparable with the other platforms:** they depend on the computer, and there was no push, queue or network of Heroku.
 
 ### B2. Steps followed
-1. Export the code of each branch: `git archive origin/test` and `git archive origin/main`.
-2. Build each image with the `pack` tool and the builder of Heroku:
+1. Export the code of each branch to its own folder:
 
    ```bash
-   pack build cloud-practice-heroku-qa --builder heroku/builder:24 \
+   mkdir qa && git archive origin/test | tar -x -C qa
+   mkdir prod && git archive origin/main | tar -x -C prod
+   ```
+
+2. Build each image with the `pack` tool (image `buildpacksio/pack:latest` of 2026-12-16, which is version 0.41.0 on Docker Hub) and the builder of Heroku:
+
+   ```bash
+   pack build cloud-practice-heroku-qa --path qa --builder heroku/builder:24 \
      --env APP_ENV=qa --env GIT_BRANCH=test --env COMMIT_SHA=<commit> \
      --env "PLATFORM_NAME=Heroku (local test)"
    ```
@@ -147,7 +154,9 @@ The page shows the platform as "Heroku (local test)", so a screenshot cannot be 
    docker run -d --memory 512m -e PORT=5101 -p 127.0.0.1:5101:5101 cloud-practice-heroku-qa
    ```
 
-4. Repeat for PROD with `APP_ENV=production`, `GIT_BRANCH=main` and port 5102.
+4. Repeat for PROD with `--path prod`, `APP_ENV=production`, `GIT_BRANCH=main` and port 5102.
+
+**Which Heroku generation this represents.** `heroku/builder:24` uses Cloud Native Buildpacks, so the test is close to a build on Fir, or on Cedar with the `cnb` stack [19]. A classic Cedar build does not use `pack` and can differ in details, such as the Node.js version.
 
 What the test confirmed, without any configuration file:
 - The builder detected Node.js and chose version 26.15.0 from our range `>=22`.
