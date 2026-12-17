@@ -37,7 +37,7 @@ Netlify moved new accounts to **credit-based plans** on 2025-09-04; accounts cre
   - Sign-up with GitHub; only read access to the e-mail address is asked for the login (checked on 2026-12-15). No card.
   - Student benefit: *Not verified*.
 - **GitHub permissions it asks for:**
-  - Netlify reads the repository through the **Netlify GitHub App**. On an organization, a member who is not an owner can only request it; an organization owner (Julián) approves it, limited to this repository.
+  - Netlify reads the repository through the **Netlify GitHub App**, which asks for read access to code and metadata, and read and write access to checks, commit statuses, issues and pull requests, limited to this repository (shown by GitHub on 2026-12-16). On an organization, a member who is not an owner can only request it; an organization owner (Julián) approves it, limited to this repository.
 - **Restrictions on private repositories or team members:** Free has one team owner; public repositories have free and unlimited Git contributors [5].
 
 ### A4. How a deployment works
@@ -85,13 +85,14 @@ Both pages show "Static hosting": Netlify serves `public/` from its CDN. Checked
 
 ### B2. Steps followed
 1. 2026-12-15: Netlify account created with GitHub on the **Free** plan, no card.
-2. 2026-12-15: requested the Netlify GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`. Approved by the organization owner on 2026-12-16; the Netlify account was then linked to GitHub with "Connect".
+2. 2026-12-15: requested the Netlify GitHub App on `UCE-Cloud-Lab-2026`, **only** for `cloud-platforms-practice`, with the permissions listed in A3. Approved by the organization owner on 2026-12-16; the Netlify account was then linked to GitHub with "Connect".
 3. 2026-12-16: imported the repository with "Configure manually": branch to publish `main`, build command `npm run build`, publish directory `public`. No `netlify.toml` was needed.
 4. Branch deploys turned on for `test` only (allowed branches `main` and `test`), then a build of `test` was started.
 5. Added `APP_ENV=production` (production) and `APP_ENV=qa` (branch deploy `test`). The free plan does not allow choosing the scopes of a variable, so it applies to every scope. The first production deploy ran before the variable existed and already shows `production`, because the app reads Netlify's `CONTEXT=production`.
 6. Visitor access: new projects were **Private** (visitors had to sign in to the Netlify team, HTTP 401). Production and Deploy Preview visibility were changed to **Public**.
 7. Opened both URLs and `/build-info.json` without a Netlify session, and saved the evidence.
 8. Credits used: one production deploy (15 of the 300 monthly credits); branch deploys are free.
+9. 2026-12-17: turned off Deploy Previews for pull requests, because only `test` and `main` are environments. Before it, pull requests into `dev` and `test` also made previews.
 
 ### B3. Environment variables
 | Name | QA | PROD | Secret? |
@@ -100,7 +101,13 @@ Both pages show "Static hosting": Netlify serves `public/` from its CDN. Checked
 | `PLATFORM_NAME` | Not needed (`NETLIFY` is detected) | Not needed | No |
 
 ### B4. Update test (1.0.0 → 1.0.1)
-*Pending*: it runs after the promotions of 1.0.0 and 1.0.1 to `test` and `main`.
+| Step | Commit | QA (`test`) | PROD (`main`) |
+|---|---|---|---|
+| 1.0.0 promoted (merge of #25 into `test`, 2026-12-16 23:15:59 UTC) | `b0ad5b0` | Ready at 23:16:15 UTC, built by the Git integration with no manual step | Not changed |
+| 1.0.0 promoted (merge of #30 into `main`, 2026-12-16 23:53:14 UTC) | `1afdc62` | Not changed | Live at 23:53:26 UTC, built by the Git integration with no manual step |
+| 1.0.1 promoted | *Pending* | *Pending* | *Pending* |
+
+Checked with `/build-info.json` on 2026-12-17: QA shows `1.0.0`, `qa`, `b0ad5b0` and PROD shows `1.0.0`, `production`, `1afdc62`. QA changed while PROD stayed on the old commit until its own promotion.
 
 ### B5. Evidence
 Files in `evidence/netlify/` (see `evidence/README.md`); the URL is written above each screenshot.
@@ -117,4 +124,7 @@ Files in `evidence/netlify/` (see `evidence/README.md`); the URL is written abov
 - After the evaluation: delete the Netlify project (Project configuration → General → Delete project) and remove the repository from the Netlify GitHub App.
 
 ### B7. Cross-review
-Reviewer, date and comments.
+| Reviewer | Date | Result |
+|---|---|---|
+| Julián | 2026-12-16 | Approved Part A. Asked for the exact GitHub permissions in A3 and B2, and optionally no Deploy Previews for pull requests, and a merge of `dev` when `docs/costs.md` conflicts. All done (A3, B2, merge of `dev` on 2026-12-17). |
+| Joel | 2026-12-16 | Checked both URLs, `build-info.json` and the tables; asked for the missing evidence, now in `evidence/netlify/`. |
