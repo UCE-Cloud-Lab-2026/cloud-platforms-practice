@@ -1,0 +1,21 @@
+== qa  container created 2026-12-17T00:15:31.863768796Z, started 2026-12-17T00:15:32.225851391Z
+GET /health
+{"status":"ok","uptimeSeconds":1}
+HTTP 200 in 0.007719 s
+GET /api/info
+{"app":"cloud-platforms-practice","version":"1.0.0","platform":"Heroku (local test)","environment":"qa","branch":"test","commit":"b0ad5b0626198e672aea63a33361dc0af3c547c7","shortCommit":"b0ad5b0","buildTime":"2026-12-17T00:11:27.714Z","mode":"server","server":{"status":"ok","node":"v26.15.0","startedAt":"2026-12-17T00:15:33.203Z"}}
+HTTP 200
+== prod  container created 2026-12-17T00:15:34.756876545Z, started 2026-12-17T00:15:34.890373634Z
+GET /health
+{"status":"ok","uptimeSeconds":1}
+HTTP 200 in 0.005671 s
+GET /api/info
+{"app":"cloud-platforms-practice","version":"1.0.0","platform":"Heroku (local test)","environment":"production","branch":"main","commit":"1afdc621bc7f46a0f6f862563f88c1283299157f","shortCommit":"1afdc62","buildTime":"2026-12-17T00:14:20.728Z","mode":"server","server":{"status":"ok","node":"v26.15.0","startedAt":"2026-12-17T00:15:35.510Z"}}
+HTTP 200
+== memory with the limit of a Basic dyno (512 MB)
+cloud-practice-heroku-qa 44.35MiB / 512MiB
+cloud-practice-heroku-prod 43.6MiB / 512MiB
+== stop only QA; PROD must keep answering
+QA:   HTTP 000
+PROD: HTTP 200
+QA after start: HTTP 200
