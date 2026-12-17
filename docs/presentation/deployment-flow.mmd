@@ -17,7 +17,7 @@ flowchart LR
   end
 
   subgraph server["Node.js server: npm start → server.js"]
-    eb["AWS Elastic Beanstalk"]
+    eb["AWS Elastic Beanstalk<br/>(polls its branch every 2 min)"]
     railway["Railway"]
     do["DigitalOcean App Platform"]
     heroku["Heroku"]
@@ -30,5 +30,5 @@ flowchart LR
 
   subgraph other["Outside the branch flow"]
     wp["WordPress on Railway<br/>(additional, Docker image)"]
-    supa["Supabase<br/>(BaaS, separate deliverable)"]
+    supa["Supabase<br/>(BaaS, scope pending the instructor)"]
   end

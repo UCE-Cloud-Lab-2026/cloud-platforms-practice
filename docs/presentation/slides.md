@@ -53,11 +53,12 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 | | QA (`test`) | PROD (`main`) |
 |---|---|---|
-| URL | Pending | Pending |
-| Status | Research done | Implementation pending |
+| URL | https://cloud-practice-qa-uaj32.ondigitalocean.app | https://cloud-practice-prod-q2s6h.ondigitalocean.app |
+| HTTPS | Yes; `http://` redirects (301) | Yes |
+| Deploy | On push to `test` | On push to `main` |
 
-- PaaS that runs the Node.js server from the repository.
-- Research and costs in `docs/platforms/digitalocean.md`.
+- PaaS that runs the Node.js server (`npm start`); two apps, one per environment.
+- Shared container at USD 5 a month per app, so USD 10 for QA + PROD.
 
 ---
 
@@ -78,12 +79,13 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 | | QA (`test`) | PROD (`main`) |
 |---|---|---|
-| URL | Pending (GitHub App approval) | Pending (GitHub App approval) |
-| Plan | Hobby, USD 0, no card | Hobby |
-| Deploy | Preview branch `test`, `APP_ENV=qa` | Production branch `main` |
+| URL | https://cloud-platforms-practice-git-test-steven-morales.vercel.app | https://cloud-platforms-practice.vercel.app |
+| HTTPS | Yes (automatic certificate) | Yes |
+| Deploy | Preview of branch `test`, `APP_ENV=qa` | Production branch `main` |
 
 - Static hosting of `public/` with the preset **Other**: Vercel would otherwise run `server.js` (Express) as a function.
-- Custom environments need Pro, so QA is the `test` preview branch.
+- Custom environments need Pro, so QA is the `test` preview branch; an Ignored Build Step builds only `test` and `main`.
+- Hobby plan, USD 0, no card; the QA URL had a Vercel login, which was turned off.
 
 ---
 
@@ -91,12 +93,13 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 | | QA (`test`) | PROD (`main`) |
 |---|---|---|
-| URL | Pending (GitHub App approval) | Pending (GitHub App approval) |
-| Plan | Free, 300 credits per month, no card | Free |
+| URL | https://test--cloud-platforms-practice.netlify.app | https://cloud-platforms-practice.netlify.app |
+| HTTPS | Yes (automatic certificate) | Yes |
 | Deploy | Branch deploy of `test` (free) | Production branch `main` (15 credits each) |
 
 - Static hosting of `public/`; `CONTEXT`, `BRANCH` and `COMMIT_REF` fill the page.
-- Branch deploys are off by default; turned on for `test` only.
+- Branch deploys are off by default; turned on for `test` only. The project started as Private and was made Public.
+- Free plan: 300 credits a month, no card.
 
 ---
 
@@ -112,15 +115,16 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 ---
 
-# Supabase · Jhon (provisional)
+# Supabase · Jhon (scope pending the instructor)
 
 | | QA | PROD |
 |---|---|---|
-| Set-up | Project `qa` | Project `prod` |
-| Status | Scope awaiting the instructor's confirmation | |
+| Set-up | Project `cloud-practice-qa` | Project `cloud-practice-prod` |
+| Demo | A one-row table with the version, read through the REST API | Same |
+| Status | Scope pending the instructor's confirmation | |
 
 - Backend as a service (PostgreSQL, auth, storage); it does not host the Hello World page.
-- Two separate projects instead of branches.
+- Two separate projects instead of branches; Free plan, USD 0.
 
 ---
 
@@ -136,8 +140,42 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 ---
 
+# Update test
+
+| Platform | QA: `1.0.0` seen (merge into `test` at 18:16:00) | PROD: `1.0.0` (merge into `main` at 18:53:15) | QA: `1.0.1` | PROD: `1.0.1` |
+|---|---|---|---|---|
+| Vercel | 18:16:30 · `b0ad5b0` | `1afdc62` | Pending | Pending |
+| Netlify | 18:16:30 · `b0ad5b0` | `1afdc62` | Pending | Pending |
+| Railway | 18:16:58 · `b0ad5b0` | `1afdc62` | Pending | Pending |
+| Amplify | 18:17:26 · `b0ad5b0` | `1afdc62` | Pending | Pending |
+| DigitalOcean | 18:17:26 · `b0ad5b0` | `1afdc62` | Pending | Pending |
+| Elastic Beanstalk | 18:20:14 · `b0ad5b0` (one-time manual set-up included) | `1afdc62` | Pending | Pending |
+
+- Times in Ecuador time, checked every 15 seconds (#30). During the QA test every PROD stayed on the old version.
+- At 18:59 the six PRODs showed `1.0.0` and commit `1afdc62`. The `1.0.1` columns are filled right after its promotions.
+
+---
+
+# Comparison and cost
+
+| Platform | What it runs | Monthly cost of QA + PROD | Card |
+|---|---|---|---|
+| Vercel | Static files | USD 0 (Hobby) | No |
+| Netlify | Static files | USD 0 (300 credits) | No |
+| Amplify | Static files | Under USD 0.10 | No (lab) |
+| Railway | Node.js server | Not verified (trial with USD 5 of credit) | No |
+| DigitalOcean | Node.js server | USD 10 | Yes |
+| Elastic Beanstalk | Node.js server | About USD 24 | No (lab) |
+| Heroku (research) | Would run the server | USD 14 with Basic; USD 5 with Eco, which sleeps | Yes |
+| Supabase | Database demo | USD 0 (two Free projects) | No |
+
+- Reference: USD 5 a month. Only the static platforms and Supabase stay under it for QA + PROD.
+- Details, sources and dates in `docs/comparison.md` and `docs/costs.md`.
+
+---
+
 # Results and next steps
 
-- Same app, same branch model, nine platforms compared with the same criteria (`docs/comparison.md`, `docs/costs.md`).
+- Same app, same branch model, eight platforms plus WordPress compared with the same criteria (`docs/comparison.md`, `docs/costs.md`).
 - Update test: version **1.0.1** must reach QA after the promotion to `test` and PROD only after the promotion to `main`; the time is recorded per platform.
 - After the evaluation: delete every resource and record it in `docs/costs.md`.
