@@ -2,7 +2,7 @@
 
 Same criteria for every platform. The data comes from the page of each platform in [`docs/platforms/`](platforms/), where every price and limit has its official link and the date it was read. An empty cell needs a reason ("not applicable", "not verified").
 
-State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA) and `main` (PROD). Six platforms run the app in QA and PROD. Supabase runs a small database demo in QA and PROD, because it cannot host the page. Heroku was only researched.
+State on 2026-12-16 after the promotion of version `1.0.0` to `test` (QA) and `main` (PROD). Six platforms run the app in QA and PROD. Supabase runs a small database demo in QA and PROD, because it cannot host the page. Heroku was researched and tested on a computer with its official builder, but not deployed.
 
 ## How to read it
 
@@ -20,7 +20,7 @@ There are two ways to publish the same app, and that explains most of the differ
 | [Railway](platforms/railway.md) | PaaS | Node.js server | Trial: USD 5 of credit for 30 days | No for the trial | Prototypes with a server and a database |
 | [Vercel](platforms/vercel.md) | Front-end cloud with serverless functions | Static files | Hobby, USD 0, only personal and non-commercial use | No | Front ends, with a preview of every branch |
 | [Netlify](platforms/netlify.md) | Hosting for static sites with serverless functions | Static files | Free, 300 credits a month | No | Static sites and landing pages |
-| [Heroku](platforms/heroku.md) (research) | PaaS | Would run the Node.js server | None; student credit of USD 13 a month | Yes, even for the student credit | Server apps of teams that accept a fixed price for simplicity |
+| [Heroku](platforms/heroku.md) (local test) | PaaS | Node.js server, only on a computer | None; student credit of USD 13 a month | Yes, even for the student credit | Server apps of teams that accept a fixed price for simplicity |
 | [Supabase](platforms/supabase.md) | BaaS (backend as a service) | A version table read through its REST API; it cannot host the page | Free, two active projects | No | Database, users and API of an app hosted elsewhere |
 
 ## Environments and delivery
@@ -33,7 +33,7 @@ There are two ways to publish the same app, and that explains most of the differ
 | Railway | Native (GitHub App), after CI passes | One project, two environments | Yes | No during the trial; yes on the Free plan, after 5–10 minutes |
 | Vercel | Native (GitHub App) | Production branch `main`; QA is the preview of `test` | Yes | No |
 | Netlify | Native (GitHub App) | Production branch `main`; QA is the branch deploy of `test` | Yes | No |
-| Heroku (research) | Native (OAuth); needs admin access to the repository | Planned: two apps in one pipeline | Yes | Eco after 30 minutes; Basic no |
+| Heroku (not deployed) | Native (OAuth); needs admin access to the repository | Planned: two apps in one pipeline | Yes | Eco after 30 minutes; Basic no |
 | Supabase | Native, for migrations and functions; not connected in the demo | Two projects, each with its own database | Yes, for its API | Free: paused after 1 week of low activity |
 
 ## Measured time and cost
@@ -71,7 +71,7 @@ From 1 (hard) to 5 (easy). It is an opinion of the team, based on the steps writ
 | Amplify | 4 | Simple in the console; the first build did not show the commit and was repeated |
 | DigitalOcean | 3 | The default size costs USD 24 a month and must be changed; the branch, the commit and the health check are set by hand |
 | Elastic Beanstalk | 2 | No Git trigger and no HTTPS; the lab denies the usual pipelines, so the team wrote its own sync |
-| Heroku | Not scored | Not deployed |
+| Heroku | Not scored | Not deployed. In the local test its builder needed no configuration file |
 | Supabase | Not scored | It has another purpose. The table and its API were ready in minutes, with no card, but the access rules must be written in SQL |
 
 ## WordPress (additional activity)
