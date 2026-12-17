@@ -5,7 +5,7 @@
 | Owner | Julián |
 | Cross-reviewer | Joel |
 | Research date | 2026-12-13 |
-| Status | Implementation in progress |
+| Status | Done: QA and PROD deployed; sync agent active on both; update test 1.0.0 → 1.0.1 passed on 2026-12-16 (B4) |
 
 > Copy every fact from the official documentation or pricing page and link it with the date you read it.
 > Write "Not verified" instead of guessing. Never paste keys, tokens, passwords or card data.
@@ -270,13 +270,25 @@ Both environments answer only while a Learner Lab session is running: the lab st
 Set as environment properties of each environment, not in the repository. `GIT_BRANCH` and `COMMIT_SHA` are only used at build time.
 
 ### B4. Update test (1.0.0 → 1.0.1)
-What changed, how long the new version took to appear in QA and in PROD, and the evidence file names.
+Times are in Ecuador time (UTC-5) on 2026-12-16. "Seen" is the first check of a monitor that read `/api/info` of the twelve environments in rounds of about 25 seconds.
 
-Steps, with the time of each one recorded when it is done:
-1. **Bootstrap of the sync (once per environment).** After the promotion that brings `.platform/` (version 1.0.0) to `test`, deploy that commit to `cloud-practice-qa` once by hand from AWS CloudShell, with the lab session running (see [Bootstrap](elastic-beanstalk-sync.md#bootstrap)). The `postdeploy` hook installs the timer; `eb-hooks.log` (Request logs) shows `ebsync: installed for branch test`. The same after the promotion to `main`, for `cloud-practice-prod`.
-2. **1.0.1 to QA.** Record the time the promotion to `test` is merged and the time `/api/info` on QA shows `1.0.1` and the new commit (expected: up to 2 minutes of polling plus about 1 minute of deployment). PROD must still show `1.0.0`.
-3. **1.0.1 to PROD.** The same after the promotion to `main`, about 10 minutes later.
-4. Evidence: QA and PROD pages with the address bar before and after, and the Elastic Beanstalk events of each deployment.
+1. **Bootstrap of the sync (once per environment).** Done after each 1.0.0 promotion with `eb-bootstrap.sh` from AWS CloudShell, as planned in [Bootstrap](elastic-beanstalk-sync.md#bootstrap).
+   - QA: deployed at 23:19Z and Ready at 23:20:14Z; `eb-hooks.log` shows `ebsync: installed for branch test` at 23:19:49Z.
+   - PROD: deployed at 23:54:52Z and Ready at 23:56:01Z; `ebsync: installed for branch main` at 23:55:35Z.
+   - CloudTrail then shows each instance calling `DescribeEnvironments` and the other read calls about every 2 minutes.
+2. **1.0.1, with no manual step:**
+
+| Step | Merge | CI finished | Agent deployment (UTC) | Seen on `/api/info` | Time |
+|---|---|---|---|---|---|
+| 1.0.0 to QA (#25), bootstrap | 18:16:00 | — | manual, `test-b0ad5b0-20261216231907` | 18:20:14 | 4 min 14 s (not comparable) |
+| 1.0.0 to PROD (#30), bootstrap | 18:53:15 | — | manual, `main-1afdc62-20261216235453` | 18:55:43 | 2 min 28 s (not comparable) |
+| **1.0.1 to QA (#38)** | 20:26:44 | 20:27:09 | `test-0468ccc-20261217012742`, update 01:27:46 → Ready 01:28:07 | 20:27:59 | **1 min 15 s** |
+| **1.0.1 to PROD (#39)** | 20:41:28 | 20:42:13 | `main-1be052d-20261217014340`, update 01:43:43 → Ready 01:44:04 | 20:44:11 | **2 min 43 s** |
+
+- **Who deployed.** After 01:20Z CloudTrail has exactly two `CreateApplicationVersion` and two `UpdateEnvironment` calls. Each one was made by the instance of its own environment: QA `i-02fed04f91ce62f69` at 01:27:44–46Z and PROD `i-0c242c6ac10047ae9` at 01:43:42–43Z. So the agents deployed, not a person.
+- **Why PROD took longer.** The agent waits for the CI checks of the commit and polls every 2 minutes. On `main` the CI finished at 20:42:13, and the next round of the agent started the deployment at 20:43:43. That matches the expected "CI time + up to 2 minutes + about 1 minute" of the sync design.
+- **QA before PROD.** QA showed `1.0.1` from 20:27:59. PROD kept `1.0.0` until the promotion to `main` at 20:41:28.
+- Every environment stayed `Green`. No rollback was needed.
 
 ### B5. Evidence
 Files in `evidence/elastic-beanstalk/`:
@@ -288,6 +300,11 @@ Files in `evidence/elastic-beanstalk/`:
 | `qa-api-info-20261213.json`, `prod-api-info-20261213.json` | `/api/info` of each environment |
 | `console-environments-20261213.png` | Both environments `Green` in the console |
 | `lab-usage-20261213.png` | Learner Lab panel: "Used $0 of $50" after creating both platforms |
+| `qa-home-1.0.1-20261216.jpg` | QA page at 20:31: `v1.0.1`, commit `0468ccc`, Node.js server running |
+| `prod-home-1.0.0-during-qa-1.0.1-20261216.jpg` | PROD page at the same time: still `v1.0.0`, commit `1afdc62` |
+| `qa-agent-update-1.0.1-20261216.png` | AWS CLI: both environments `Ready`/`Green`, the `UpdateEnvironment` call by the QA instance (CloudTrail) and the Elastic Beanstalk events of the QA deployment |
+| `cloudtrail-agent-calls-1.0.1-20261216.png` | CloudTrail: the only `CreateApplicationVersion` and `UpdateEnvironment` calls after 01:20Z, each made by its own instance |
+| `prod-agent-update-and-amplify-main-job-1.0.1-20261216.png` | AWS CLI: PROD on `main-1be052d-…`, the events of the PROD deployment, and the Amplify job of `main` |
 
 The 2026-12-13 page captures were taken without the address bar; the URL of each one is in B1. They are retaken with the address bar the next time the lab session runs (both URLs need it), together with the update test.
 
