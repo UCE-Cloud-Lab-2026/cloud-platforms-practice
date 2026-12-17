@@ -114,8 +114,8 @@ Supabase cannot show the Hello World page (A1), so the demo is the basic thing i
 ### B1. Result
 | Environment | Project | API URL | Version | Connected branch |
 |---|---|---|---|---|
-| QA | `cloud-practice-qa` | `https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info` | `1.0.1` | None (see B2) |
-| PROD | `cloud-practice-prod` | `https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info` | `1.0.1` | None (see B2) |
+| QA | `cloud-practice-qa` | `https://lgznathgggbxeqblkkua.supabase.co/rest/v1/app_info` | `1.0.1` | None (SQL run by hand, see B2) |
+| PROD | `cloud-practice-prod` | `https://amocylrwhjgdyeconzbj.supabase.co/rest/v1/app_info` | `1.0.1` | None (SQL run by hand, see B2) |
 
 Both projects are in the organization `cloud-practice`, on the Free plan, in the region group Americas. The API answers only to a request with the publishable key of the project, so the URL alone returns 401 in a browser. The key is in the dashboard: Settings → API Keys.
 
@@ -144,6 +144,7 @@ None. The app does not use Supabase, and there are no GitHub Secrets for it.
 | 23:59, after the change in PROD (made at 23:57) | `1.0.1` | `1.0.1` |
 
 - A change in QA does not touch PROD, because they are two databases.
+- The version of this demo is independent of the version of the Hello World app, which was `1.0.0` on `test` and `main` that day.
 - The time is not comparable with the other platforms: there is no build and no Git trigger.
 
 **Security check:** with the publishable key, reading returns 200 and changing the version returns 401 (`permission denied for table app_info`). The role of that key has only the `SELECT` grant.
