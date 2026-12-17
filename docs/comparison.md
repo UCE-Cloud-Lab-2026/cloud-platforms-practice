@@ -38,22 +38,23 @@ There are two ways to publish the same app, and that explains most of the differ
 
 ## Measured time and cost
 
-Time from the merge into `test` to the new version in QA, measured by Julián on 2026-12-16 with a check every 15 seconds ([#30](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/30)). The merge was at 18:16:00 (Ecuador time). Each time can be up to about 15 seconds high.
+Version `1.0.0`, measured by Julián on 2026-12-16 (Ecuador time). `test` was merged at 18:16:00 ([#25](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/25)) and `main` at 18:53:15 ([#30](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/30)). Each time is the first check that saw the new version. The monitor waits 15 seconds between rounds, but a round of 12 requests took about 27 seconds, so each time can be up to about 30 seconds high.
 
-| Platform | Version `1.0.0` seen in QA | Time | Monthly cost of QA + PROD |
-|---|---|---|---|
-| Vercel | 18:16:30 | 30 s | USD 0 within the Hobby limits |
-| Netlify | 18:16:30 | 30 s | USD 0 within 300 credits |
-| Railway | 18:16:58 | 58 s (it waits for CI) | Not verified: it depends on the real use |
-| Amplify | 18:17:26 | 1 min 26 s | Under USD 0.10 |
-| DigitalOcean | 18:17:26 | 1 min 26 s | USD 10 |
-| Elastic Beanstalk | 18:20:14 | 4 min 14 s, **not comparable**: it includes the one-time manual installation of the sync | About USD 24 |
-| Heroku | Not deployed | Not applicable | USD 14 with Basic; USD 5 with Eco, which sleeps |
-| Supabase | Not applicable: no Git trigger | Not comparable: the SQL was run by hand | USD 0 with two Free projects; about USD 35 on Pro |
+| Platform | QA: seen at | QA: time | PROD: seen at | PROD: time | Monthly cost of QA + PROD |
+|---|---|---|---|---|---|
+| Vercel | 18:16:30 | 30 s | 18:53:35 | 20 s | USD 0 within the Hobby limits |
+| Netlify | 18:16:30 | 30 s | 18:53:35 | 20 s | USD 0 within 300 credits |
+| Railway | 18:16:58 | 58 s (it waits for CI) | 18:54:32 | 1 min 17 s | Not verified: it depends on the real use |
+| Amplify | 18:17:26 | 1 min 26 s | 18:54:32 | 1 min 17 s | Under USD 0.10 |
+| DigitalOcean | 18:17:26 | 1 min 26 s | 18:54:32 | 1 min 17 s | USD 10 |
+| Elastic Beanstalk | 18:20:14 | 4 min 14 s, **not comparable** | 18:55:43 | 2 min 28 s, **not comparable** | About USD 24 with the lab session always on; about USD 9 with it stopped |
+| Heroku | Not deployed | Not applicable | Not deployed | Not applicable | USD 14 with Basic; USD 5 with Eco, which sleeps |
+| Supabase | No Git trigger | Not comparable: the SQL was run by hand | No Git trigger | Not comparable | USD 0 with two Free projects; about USD 35 on Pro |
 
+- The Elastic Beanstalk times include the one-time manual installation of the sync on each instance.
 - It is one measurement for each platform, so it shows the order of magnitude, not an average.
-- During the test every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
-- `main` was promoted at 18:53:15 (#30). At 18:59 the six PRODs showed `1.0.0` and commit `1afdc62`. The servers had started at 18:54:19 (Railway), 18:54:25 (DigitalOcean) and 18:55:32 (Elastic Beanstalk).
+- After the promotion to `test`, every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
+- At 18:59 the six platforms showed `1.0.0` in QA (`b0ad5b0`) and in PROD (`1afdc62`).
 - The test of `1.0.1` is pending; each owner records it in section B4 of their page.
 
 Sources and dates of the costs: [costs.md](costs.md).
@@ -93,9 +94,9 @@ Details: [wordpress.md](platforms/wordpress.md).
 - **Cheapest for two environments:**
   - Static: Vercel and Netlify, USD 0.
   - Server, always on, with a known price: DigitalOcean, USD 10. Heroku Eco costs USD 5 but it sleeps. Railway could cost less, but its monthly cost was not verified.
-- **What we would choose for the Live Auctions project, and why:** Elastic Beanstalk, which the project already uses.
+- **What we would choose for the Live Auctions project, and why:** AWS, with Elastic Beanstalk for a server that the team does not configure by itself.
   - Live Auctions needs a server that is always on, with WebSocket connections for the bids, and a PostgreSQL database. The static platforms do not cover that by themselves.
-  - It runs our API, web server and database with Docker Compose, in an AWS account where we control the network and the permissions.
+  - The project already runs on AWS (EC2, plus Elastic Beanstalk for the API), in an account where we control the network and the permissions.
   - The price of that control is more work: HTTPS and the delivery pipeline are ours to build. For a small project without those needs, we would choose Railway.
 - **Supabase does not compete with them.** It gives an app its data and its API, so it would be used together with one of the other platforms.
 - **What the practice shows:** the code was the same on the six platforms that host the page. What changed was who manages the server, how the branch becomes an environment, and what it costs to keep it on.
