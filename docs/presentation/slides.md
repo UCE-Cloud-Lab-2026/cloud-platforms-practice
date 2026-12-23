@@ -142,17 +142,17 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 
 # Update test
 
-| Platform | QA: `1.0.0` seen (merge into `test` at 18:16:00) | PROD: `1.0.0` (merge into `main` at 18:53:15) | QA: `1.0.1` | PROD: `1.0.1` |
+| Platform | QA: `1.0.0` seen (merge into `test` at 18:16:00) | PROD: `1.0.0` (merge into `main` at 18:53:15) | QA: `1.0.1` seen (merge into `test` at 20:26:44) | PROD: `1.0.1` seen (merge into `main` at 20:41:28) |
 |---|---|---|---|---|
-| Vercel | 18:16:30 · `b0ad5b0` | `1afdc62` | Pending | Pending |
-| Netlify | 18:16:30 · `b0ad5b0` | `1afdc62` | Pending | Pending |
-| Railway | 18:16:58 · `b0ad5b0` | `1afdc62` | Pending | Pending |
-| Amplify | 18:17:26 · `b0ad5b0` | `1afdc62` | Pending | Pending |
-| DigitalOcean | 18:17:26 · `b0ad5b0` | `1afdc62` | Pending | Pending |
-| Elastic Beanstalk | 18:20:14 · `b0ad5b0` (one-time manual set-up included) | `1afdc62` | Pending | Pending |
+| Vercel | 18:16:30 · `b0ad5b0` | `1afdc62` | 20:27:00 · `0468ccc` | 20:41:36 · `1be052d` |
+| Netlify | 18:16:30 · `b0ad5b0` | `1afdc62` | 20:27:00 · `0468ccc` | 20:41:47 · `1be052d` |
+| Railway | 18:16:58 · `b0ad5b0` | `1afdc62` | 20:27:30 · `0468ccc` | 20:42:47 · `1be052d` |
+| Amplify | 18:17:26 · `b0ad5b0` | `1afdc62` | 20:28:10 · `0468ccc` | 20:43:07 · `1be052d` |
+| DigitalOcean | 18:17:26 · `b0ad5b0` | `1afdc62` | 20:28:10 · `0468ccc` | 20:42:47 · `1be052d` |
+| Elastic Beanstalk | 18:20:14 · `b0ad5b0` (one-time manual set-up included) | `1afdc62` | 20:28:00 · `0468ccc` | 20:44:07 · `1be052d` |
 
 - Times in Ecuador time, checked every 15 seconds (#30). During the QA test every PROD stayed on the old version.
-- At 18:59 the six PRODs showed `1.0.0` and commit `1afdc62`. The `1.0.1` columns are filled right after its promotions.
+- At 18:59 the six PRODs showed `1.0.0` and commit `1afdc62`. With `1.0.1`, QA showed the new version while every PROD stayed on `1.0.0` until the promotion to `main` (#38, #39; details in `docs/comparison.md`).
 
 ---
 
@@ -177,5 +177,5 @@ Julián Guevara · Joel Paredes · Jhon Avila · Steven Morales
 # Results and next steps
 
 - Same app, same branch model, eight platforms plus WordPress compared with the same criteria (`docs/comparison.md`, `docs/costs.md`).
-- Update test: version **1.0.1** must reach QA after the promotion to `test` and PROD only after the promotion to `main`; the time is recorded per platform.
+- Update test done: version **1.0.1** reached QA after the promotion to `test` and PROD only after the promotion to `main` on the six platforms that host the page.
 - After the evaluation: delete every resource and record it in `docs/costs.md`.
