@@ -52,10 +52,24 @@ Version `1.0.0`, measured by Julián on 2026-12-16 (Ecuador time). `test` was me
 | Supabase | No Git trigger | Not comparable: the SQL was run by hand | No Git trigger | Not comparable | USD 0 with two Free projects; about USD 35 on Pro |
 
 - The Elastic Beanstalk times include the one-time manual installation of the sync on each instance.
-- It is one measurement for each platform, so it shows the order of magnitude, not an average.
 - After the promotion to `test`, every PROD stayed on `0.1.0`. This is the expected result: PROD changes only after the promotion to `main`.
 - At 18:59 the six platforms showed `1.0.0` in QA (`b0ad5b0`) and in PROD (`1afdc62`).
-- The test of `1.0.1` is pending; each owner records it in section B4 of their page.
+
+Version `1.0.1`, measured the same night from another computer. `test` was merged at 20:26:44 ([#38](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/38)) and `main` at 20:41:28 ([#39](https://github.com/UCE-Cloud-Lab-2026/cloud-platforms-practice/pull/39)). The monitor asked every 10 seconds in QA and every 20 seconds in PROD.
+
+| Platform | QA: seen at | QA: time | PROD: seen at | PROD: time |
+|---|---|---|---|---|
+| Vercel | 20:27:00 | 16 s | 20:41:36 (*) | 8 s (*) |
+| Netlify | 20:27:00 | 16 s | 20:41:47 | 19 s |
+| Railway | 20:27:30 | 46 s | 20:42:47 | 1 min 19 s |
+| DigitalOcean | 20:28:10 | 1 min 26 s | 20:42:47 | 1 min 19 s |
+| Amplify | 20:28:10 | 1 min 26 s | 20:43:07 | 1 min 39 s |
+| Elastic Beanstalk | 20:28:00 | 1 min 16 s | 20:44:07 | 2 min 39 s |
+
+- (*) Time of the deployment status in GitHub. Vercel blocked the requests of the monitor for a few minutes, so this value is not measured in the same way.
+- Nothing was installed by hand this time, so Elastic Beanstalk can be compared. It was the slowest in PROD because each instance waits for CI and checks its branch every 2 minutes.
+- QA was on `1.0.1` (`0468ccc`) while the six PRODs stayed on `1.0.0`, until the promotion to `main` (`1be052d`).
+- Each platform has one measurement for each version and environment, so the tables show the order of magnitude, not an average. Section B4 of each page has the details of its owner; a few seconds of difference come from how often each monitor asked.
 
 Sources and dates of the costs: [costs.md](costs.md).
 
